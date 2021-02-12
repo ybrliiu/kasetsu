@@ -51,4 +51,18 @@ subtest 'ConsumerOf' => sub {
   ok ConsumerOf([])->check($minori);
 };
 
+subtest 'Is parameterized' => sub {
+  ok InstanceOf(['User'])->is_parameterized;
+  is InstanceOf(['User'])->parameters, array {
+    item 'User';
+    end();
+  };
+
+  ok ConsumerOf(['Singer'])->is_parameterized;
+  is ConsumerOf(['Singer'])->parameters, array {
+    item 'Singer';
+    end();
+  };
+};
+
 done_testing;

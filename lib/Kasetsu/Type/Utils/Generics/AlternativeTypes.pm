@@ -1,8 +1,11 @@
 package Kasetsu::Type::Utils::Generics::AlternativeTypes;
-use Kasetsu::Base;
+use v5.32;
+use strictures version => 2;
+use utf8;
 use Type::Library -base;
 use Type::Tiny::Class;
 use Type::Tiny::Role;
+use Types::Standard qw( Object );
 
 my $meta = __PACKAGE__->meta;
 
@@ -16,6 +19,7 @@ $meta->add_type({
     Type::Tiny::Class->new(
       class        => $class_name,
       display_name => "InstanceOf[$class_name]",
+      parameters   => [$class_name],
     );
   },
 });
@@ -30,6 +34,7 @@ $meta->add_type({
     Type::Tiny::Role->new(
       role         => $role_name,
       display_name => "ConsumerOf[$role_name]",
+      parameters   => [$role_name],
     );
   },
 });
