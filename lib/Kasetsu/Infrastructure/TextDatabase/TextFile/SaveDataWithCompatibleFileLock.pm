@@ -1,8 +1,6 @@
 package Kasetsu::Infrastructure::TextDatabase::TextFile::SaveDataWithCompatibleFileLock;
 use Kasetsu::Base;
 use Mouse;
-use Types::Standard qw( InstanceOf ArrayRef Str );
-use Type::Params qw( compile Invocant );
 use namespace::autoclean;
 
 use List::Util qw( any );

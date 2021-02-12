@@ -14,7 +14,7 @@ has record => (
 
 has '+type_constraint' => (
   init_arg => undef,
-  isa      => InstanceOf['Type::Tiny::Class'],
+  isa      => InstanceOf['Type::Tiny'],
   lazy     => 1,
   default  => sub {
     my $self = shift;
