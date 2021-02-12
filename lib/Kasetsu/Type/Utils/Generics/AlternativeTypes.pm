@@ -2,40 +2,59 @@ package Kasetsu::Type::Utils::Generics::AlternativeTypes;
 use v5.32;
 use strictures version => 2;
 use utf8;
+use Type::Tiny;
 use Type::Library -base;
-use Type::Tiny::Class;
-use Type::Tiny::Role;
 use Types::Standard qw( Object );
+use Scalar::Util ();
 
 my $meta = __PACKAGE__->meta;
 
 $meta->add_type({
   name                 => 'InstanceOf',
   parent               => Object,
+  name_generator       => sub {
+    my ($name, $param) = @_;
+    "$name\[$param]";
+  },
   constraint_generator => sub {
     my $class_name = shift;
     return $meta->get_type('InstanceOf') unless defined $class_name;
 
-    Type::Tiny::Class->new(
-      class        => $class_name,
-      display_name => "InstanceOf[$class_name]",
-      parameters   => [$class_name],
-    );
+    if (Type::Tiny::_USE_XS) {
+      Type::Tiny::XS::get_coderef_for("InstanceOf[" . $class_name . "]");
+    }
+    elsif (Type::Tiny::_USE_MOUSE) {
+      require Mouse::Util;
+      my $maker = Mouse::Util->can('generate_isa_predicate_for');
+      $maker->($class_name);
+    }
+    else {
+      sub {
+        my $object = shift;
+        Scalar::Util::blessed($object) && $object->isa($class_name);
+      };
+    }
   },
 });
 
 $meta->add_type({
-  name                 => 'ConsumerOf',
-  parent               => Object,
+  name            => 'ConsumerOf',
+  parent          => Object,
+  name_generator  => sub {
+    my ($name, $param) = @_;
+    "$name\[$param]";
+  },
   constraint_generator => sub {
     my $role_name = shift;
     return $meta->get_type('ConsumerOf') unless defined $role_name;
 
-    Type::Tiny::Role->new(
-      role         => $role_name,
-      display_name => "ConsumerOf[$role_name]",
-      parameters   => [$role_name],
-    );
+    sub {
+      my $object = shift;
+      Scalar::Util::blessed($object) && do {
+        my $method = $object->can('DOES') || $object->can('isa');
+        $object->$method($role_name);
+      };
+    };
   },
 });
 

@@ -27,7 +27,7 @@ subtest 'InstanceOf' => sub {
 
 package Singer {
   use Mouse::Role;
-  sub sing { ... }
+  sub sing { warn shift }
 }
 
 package Dancer {
