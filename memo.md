@@ -20,7 +20,6 @@
   - 組織アカウント運用するのが良さそう?
 
 # 次やること
-- generics テスト書く(facotoryのテストは消す)
 - Infrastructure::Config::PerlFile 消す
 - Infrastructure::TextDataBase::PerlFile 実装
   - Record の型制約は generics で作る

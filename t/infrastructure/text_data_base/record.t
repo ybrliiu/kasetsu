@@ -39,7 +39,7 @@ subtest 'RecordType' => sub {
       dto_class => 'Row',
       columns   => $columns,
     );
-    is RecordType->display_name, 'Record';
+    is RecordType->display_name, 'RecordType';
     ok RecordType->check($record);
   };
 
@@ -53,7 +53,7 @@ subtest 'RecordType' => sub {
         $class_name->can('a');
       },
     );
-    is RecordType([$type])->display_name, 'Record[AClassName]';
+    is RecordType([$type])->display_name, 'RecordType[AClassName]';
 
     my $record = Record->new(
       dto_class => 'Row',
