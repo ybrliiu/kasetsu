@@ -5,12 +5,9 @@ use Exporter qw( import );
 our @EXPORT_OK = qw( generics T );
 our %EXPORT_TAGS = ( all => \@EXPORT_OK );
 
-use List::Util qw( all );
-use constant TypeParameterType => 'Kasetsu::Type::Utils::Generics::TypeParameterType';
-
-sub T {
-  TypeParameterType
-}
+use Kasetsu::Type::Utils::Generics::TypeParameterType qw( T );
+use aliased 'Kasetsu::Type::Utils::Generics::Factory';
+use Sub::Util qw( set_prototype );
 
 sub generics {
   state $c = do {
@@ -21,34 +18,22 @@ sub generics {
     compile(Str, slurpy $NamedOptionsType);
   };
   my ($name, $args) = $c->(@_);
-  my ($class_name, $template_of) = $args->@{qw( class_name attributes )};
+  my ($class_name, $type_template_of_attribute) = $args->@{qw( class_name attributes )};
 
-  sub {
+  my $code = sub {
     state $c = compile(ArrayRef);
     my ($type_parameters) = $c->(@_);
 
-    Type::Tiny->new(
-        parent               => InstanceOf[$class_name],
-        name                 => $name,
-        name_generator       => sub {
-          my ($type_name, @type_parameters) = @_;
-          $type_name . '[' . join(', ', @type_parameters) . ']';
-        },
-        constraint_generator => sub {
-          my @type_parameters = @_;
-          sub {
-            my $object = shift;
-            all {
-              my ($attribute, $type_parameter) = ($attributes->[$_], $type_parameters[$_]);
-              ref $attribute eq 'ARRAY' && $attribute->[1]{optional}
-                ? $type_parameter->check($object->${ \$attribute->[0] })
-                : $type_parameter->check($object->$attribute);
-            } 0 .. $#$attributes;
-          };
-        },
-      )
-      ->parameterize(@$type_parameters);
+    my $factory = Factory->new(
+      name                       => $name,
+      class_name                 => $class_name,
+      type_template_of_attribute => $type_template_of_attribute,
+      type_parameters            => $type_parameters,
+    );
+    $factory->create();
   };
+  set_prototype(';$', $code);
+  $code;
 }
 
 1;
