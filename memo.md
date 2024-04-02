@@ -31,7 +31,6 @@
     - 受け付けるattribute の型は union 型で表現
 
 # 次やること(検討中)
-- generics は alternative type だけ残してあとはgithubにあげてるやつに差し替える
 - Infrastructure::TextDataBase::PerlFile の実装やそれに伴う変更は巻き戻す
   - perlのデータ構造で保存できるようにしたいのもわかるけどtextdatabseと一緒くたにするのは混ぜるな危険感がすごい
 - Infrastructure::Config::PerlFile を実装する

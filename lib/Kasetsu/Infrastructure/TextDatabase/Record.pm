@@ -4,6 +4,7 @@ use Mouse;
 use Exporter qw( import );
 
 use Type::Tiny;
+use Type::Utils::Generics;
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Columns';
 
 our @EXPORT_OK = qw( RecordType );

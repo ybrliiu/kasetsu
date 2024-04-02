@@ -20,6 +20,7 @@ requires 'CGI::Compile', '== 0.23';
 requires 'CGI::Emulate::PSGI', '== 0.23';
 requires 'Sub::Retry', '== 0.06';
 requires 'Type::Utils::Generics', git => 'git@github.com:ybrliiu/p5-Type-Utils-Generics.git';
+requires 'Types::TypedCodeRef';
 
 on test => sub {
   requires 'Test2::Harness', '== 0.001099';
