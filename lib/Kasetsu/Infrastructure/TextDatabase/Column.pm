@@ -4,8 +4,9 @@ use Mouse;
 use Exporter qw( import );
 
 use Type::Tiny;
+use Kasetsu::Type::Utils qw( TypeConstraintType );
 
-our @EXPORT_OK = qw( AccessControlType TypeConstraintType );
+our @EXPORT_OK = qw( AccessControlType );
 
 use constant AccessControlType => Type::Tiny->new(
   name       => 'AccessControlType',
@@ -15,8 +16,6 @@ use constant AccessControlType => Type::Tiny->new(
     $got eq 'ro' || $got eq 'rw';
   },
 );
-
-use constant TypeConstraintType => HasMethods[qw( check get_message )];
 
 has name => (
   is       => 'ro',

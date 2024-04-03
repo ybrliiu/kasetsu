@@ -10,7 +10,7 @@ use Kasetsu::Infrastructure::TextDatabase::Record qw( RecordType );
 
 use constant IndexedDTOClassRecordType => do {
   my $IndexedDTOClassType = Type::Tiny->new(
-    name       => 'DTOClassType',
+    name       => 'IndexedDTOClassType',
     parent     => ClassName,
     constraint => sub {
       my $got = shift;

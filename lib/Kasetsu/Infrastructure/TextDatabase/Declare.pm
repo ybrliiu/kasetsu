@@ -10,7 +10,7 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase::LogFile';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::HugeLogFile';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Record' => 'Record', qw( RecordType );
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Columns';
-use aliased 'Kasetsu::Infrastructure::TextDatabase::Column' => 'Column', qw( AccessControlType TypeConstraintType );
+use aliased 'Kasetsu::Infrastructure::TextDatabase::Column' => 'Column', qw( AccessControlType );
 use aliased 'Kasetsu::Infrastructure::TextDatabase::NestedColumn';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::JSONColumn';
 use Kasetsu::Infrastructure::TextDatabase::MetaDTOClassCreator qw( create_meta_dto_class );
@@ -18,6 +18,7 @@ use Kasetsu::Infrastructure::TextDatabase::Exporter qw( MaybeClassName );
 use Hash::Util qw( lock_ref_keys );
 use Class::Load qw( is_class_loaded );
 use Kasetsu::Home qw( detect_home_dir );
+use Kasetsu::Type::Utils qw( TypeConstraintType );
 
 {
   my @class_methods = qw( database );

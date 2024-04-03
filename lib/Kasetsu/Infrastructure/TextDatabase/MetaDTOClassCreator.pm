@@ -2,10 +2,11 @@ package Kasetsu::Infrastructure::TextDatabase::MetaDTOClassCreator;
 use Kasetsu::Base;
 use Exporter qw( import );
 
-use Kasetsu::Infrastructure::TextDatabase::Column qw( AccessControlType TypeConstraintType );
+use Kasetsu::Infrastructure::TextDatabase::Column qw( AccessControlType );
 use Kasetsu::Infrastructure::TextDatabase::Exporter qw( MaybeClassName );
 use Mouse::Meta::Class;
 use Mouse::Meta::Attribute;
+use Kasetsu::Type::Utils qw( TypeConstraintType );
 
 our @EXPORT_OK = qw( create_meta_dto_class );
 
