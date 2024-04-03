@@ -1,4 +1,4 @@
-package Kasetsu::Infrastructure::TextDatabase::TextFile::Decoder;
+package Kasetsu::Infrastructure::TextDatabase::File::Decoder;
 use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;

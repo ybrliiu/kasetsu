@@ -2,7 +2,7 @@ package Kasetsu::Infrastructure::TextDatabase::HugeLogFile;
 use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
-BEGIN { extends 'Kasetsu::Infrastructure::TextDatabase::TextFile' }
+BEGIN { extends 'Kasetsu::Infrastructure::TextDatabase::File' }
 
 use Encode qw( encode_utf8 decode_utf8 );
 use File::ReadBackwards;

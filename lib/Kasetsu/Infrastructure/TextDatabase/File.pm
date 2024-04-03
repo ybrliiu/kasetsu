@@ -1,12 +1,12 @@
-package Kasetsu::Infrastructure::TextDatabase::TextFile;
+package Kasetsu::Infrastructure::TextDatabase::File;
 use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 BEGIN { with 'Kasetsu::Infrastructure::TextDatabase::Collection' }
 
-use aliased 'Kasetsu::Infrastructure::TextDatabase::TextFile::Decoder';
-use aliased 'Kasetsu::Infrastructure::TextDatabase::TextFile::Encoder';
-use aliased 'Kasetsu::Infrastructure::TextDatabase::TextFile::SaveDataWithCompatibleFileLock';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::File::Decoder';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::File::Encoder';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::File::SaveDataWithCompatibleFileLock';
 
 has decoder => (
   is      => 'ro',

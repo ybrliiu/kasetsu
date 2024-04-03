@@ -1,4 +1,4 @@
-package Kasetsu::Infrastructure::TextDatabase::TextFile::SaveDataWithCompatibleFileLock;
+package Kasetsu::Infrastructure::TextDatabase::File::SaveDataWithCompatibleFileLock;
 use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;

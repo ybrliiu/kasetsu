@@ -3,10 +3,22 @@ use Kasetsu::Base;
 use Mouse;
 use Type::Tiny;
 use namespace::autoclean;
-BEGIN { extends 'Kasetsu::Infrastructure::TextDatabase::TextFile' }
+BEGIN { extends 'Kasetsu::Infrastructure::TextDatabase::File' }
 
 use Encode qw( encode_utf8 decode_utf8 );
-use Kasetsu::Infrastructure::TextDatabase::IndexedDTOClassRecordType qw( IndexedDTOClassRecordType );
+use Kasetsu::Infrastructure::TextDatabase::Record qw( RecordType );
+
+use constant IndexedDTOClassRecordType => do {
+  my $IndexedDTOClassType = Type::Tiny->new(
+    name       => 'DTOClassType',
+    parent     => ClassName,
+    constraint => sub {
+      my $got = shift;
+      $got->can('index');
+    },
+  );
+  RecordType[$IndexedDTOClassType];
+};
 
 has '+record' => ( isa => IndexedDTOClassRecordType );
 
