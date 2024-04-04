@@ -2,7 +2,20 @@ package Kasetsu::Infrastructure::PerlFileDatabase::File;
 use Kasetsu::Base;
 use Mouse;
 
-use aliased 'Kasetsu::Infrastructure::PerlFileDatabase::Record';
+use Type::Tiny;
+use Kasetsu::Infrastructure::PerlFileDatabase::Record qw( RecordType );
+
+my $IndexedDTOClassRecordType = do {
+  my $IndexedDTOClassType = Type::Tiny->new(
+    name       => 'IndexedDTOClassType',
+    parent     => ClassName,
+    constraint => sub {
+      my $got = shift;
+      $got->can('index');
+    },
+  );
+  RecordType[$IndexedDTOClassType];
+};
 
 has path => (
   is       => 'ro',
@@ -12,7 +25,7 @@ has path => (
 
 has record => (
   is       => 'ro',
-  isa      => InstanceOf[ Record ],
+  isa      => $IndexedDTOClassRecordType,
   required => 1,
 );
 

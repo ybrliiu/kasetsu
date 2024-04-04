@@ -1,22 +1,23 @@
 package Kasetsu::Infrastructure::PerlFileDatabase::Record;
 use Kasetsu::Base;
 use Mouse;
+use Exporter qw( import );
 
-use Type::Tiny;
+use Type::Utils::Generics qw( class_generics T );
 use aliased 'Kasetsu::Infrastructure::PerlFileDatabase::Columns';
 
-my $DTOClassType = Type::Tiny->new(
-  name       => 'DTOClassType',
-  parent     => ClassName,
-  constraint => sub {
-    my $got = shift;
-    $got->can('index');
-  },
+our @EXPORT_OK = qw( RecordType );
+
+# dto_class の型を外部から拡張したいときのために使用する総称型
+# Type::Library を使わないのは meta が conflict するため
+class_generics RecordType => (
+  class_name => __PACKAGE__,
+  attributes => +{ dto_class => T(0) },
 );
 
 has dto_class => (
   is       => 'ro',
-  isa      => $DTOClassType,
+  isa      => ClassName,
   required => 1,
 );
 

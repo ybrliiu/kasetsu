@@ -3,7 +3,6 @@ use Kasetsu::Base;
 use Mouse;
 use Exporter qw( import );
 
-use Type::Tiny;
 use Type::Utils::Generics qw( class_generics T );
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Columns';
 

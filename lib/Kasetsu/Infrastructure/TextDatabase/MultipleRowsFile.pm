@@ -8,7 +8,7 @@ BEGIN { extends 'Kasetsu::Infrastructure::TextDatabase::File' }
 use Encode qw( encode_utf8 decode_utf8 );
 use Kasetsu::Infrastructure::TextDatabase::Record qw( RecordType );
 
-use constant IndexedDTOClassRecordType => do {
+my $IndexedDTOClassRecordType = do {
   my $IndexedDTOClassType = Type::Tiny->new(
     name       => 'IndexedDTOClassType',
     parent     => ClassName,
@@ -20,7 +20,7 @@ use constant IndexedDTOClassRecordType => do {
   RecordType[$IndexedDTOClassType];
 };
 
-has '+record' => ( isa => IndexedDTOClassRecordType );
+has '+record' => ( isa => $IndexedDTOClassRecordType );
 
 sub fetch_row_by_index {
   state $c = compile(Invocant, Int);

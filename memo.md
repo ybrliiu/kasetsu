@@ -25,7 +25,8 @@
     - TextDataBase のDSLに寄せる
     - columnでなくattributeなのは列(column)とは言えないと思ったから
 ```
-file 'soldiers' => collection {
+file {
+  name 'soldiers';
   path '';
   record {
     dto_class 'Kasetsu::Infrastructure::PerlFileDataBase::Soldier';
