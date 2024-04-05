@@ -3,7 +3,6 @@ use Kasetsu::Base;
 use Mouse::Role;
 use namespace::autoclean;
 
-use aliased 'Kasetsu::Infrastructure::TextDatabase::Columns';
 use Kasetsu::Infrastructure::TextDatabase::Record qw( RecordType );
 
 has record => (
