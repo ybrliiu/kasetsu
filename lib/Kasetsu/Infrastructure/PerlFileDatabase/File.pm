@@ -19,6 +19,15 @@ my $IndexedDTOClassRecordType = do {
   RecordType[$IndexedDTOClassType];
 };
 
+my $IndexedDTOType = Type::Tiny->new(
+  name       => 'IndexedDTOType',
+  parent     => Object,
+  constraint => sub {
+    my $got = shift;
+    $got->can('index');
+  },
+);
+
 has path => (
   is       => 'ro',
   isa      => Str,
@@ -33,7 +42,7 @@ has record => (
 
 has _dto_list => (
   is      => 'ro',
-  isa     => ArrayRef[$IndexedDTOClassRecordType],
+  isa     => ArrayRef[$IndexedDTOType],
   lazy    => 1,
   builder => 'mapping',
 );
