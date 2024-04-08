@@ -1,6 +1,10 @@
 package Kasetsu::Infrastructure::Core::Logger;
 use Kasetsu::Base;
+use Exporter 'import';
+
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
+
+our @EXPORT_OK = qw( log_game log_game_summary );
 
 sub log_game {
   state $c = compilte(Str, InstanceOf['Time::Piece']);
