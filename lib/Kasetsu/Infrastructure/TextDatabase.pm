@@ -8,11 +8,11 @@ use Kasetsu::Home qw( detect_home_dir );
 
 my $INDEX_INI = load( File::Spec->catfile( detect_home_dir(), qw( script ini_file index.ini ) ) );
 
-directory users => collection {
+directory players => collection {
   path       $INDEX_INI->{CHARA_DATA};
   file_class SingleRowFile;
   record {
-    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::User';
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
     column id               => ( is => 'ro', isa => Str );
     column pass             => ( is => 'rw', isa => Str );
     column name             => ( is => 'rw', isa => Str );
@@ -34,7 +34,7 @@ directory users => collection {
     nested_column ability_exp => (
       is     => 'ro',
       record => record {
-        dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::User::AbilityExp';
+        dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Player::AbilityExp';
         column force      => ( is => 'rw', isa => Int );
         column intellect  => ( is => 'rw', isa => Int );
         column leadership => ( is => 'rw', isa => Int );
@@ -76,9 +76,9 @@ multiple_rows_file black_list => collection {
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::BlackList';
     attribute index => ( is => 'ro', isa => Int );
-    column 'user_id'       => ( is => 'ro', isa => Str );
+    column 'player_id'     => ( is => 'ro', isa => Str );
     column 'country_index' => ( is => 'ro', isa => Str );
-    column 'user_name'     => ( is => 'ro', isa => Str );
+    column 'player_name'   => ( is => 'ro', isa => Str );
   };
 };
 
@@ -123,12 +123,12 @@ multiple_rows_file countries => collection {
     column name                   => ( is => 'rw', isa => Str );
     column color_id               => ( is => 'rw', isa => Int );
     column months_after_establish => ( is => 'rw', isa => Int );
-    column king_user_id           => ( is => 'ro', isa => Str );
+    column king_player_id         => ( is => 'ro', isa => Str );
     column command                => ( is => 'rw', isa => Str );
-    nested_column user_id_of_position => (
+    nested_column player_id_of_position => (
       is     => 'ro',
       record => record {
-        dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Country::UserIDOfPosition';
+        dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Country::PlayerIDOfPosition';
         column strategist       => ( is => 'rw', isa => Str );
         column great_general    => ( is => 'rw', isa => Str );
         column cavalry_general  => ( is => 'rw', isa => Str );
@@ -170,14 +170,14 @@ multiple_rows_file founded_countries => collection {
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::FoundedCountry';
     attribute index => ( is => 'ro', isa => Int );
-    column country_id           => ( is => 'ro', isa => Int );
-    column country_name         => ( is => 'rw', isa => Str );
-    column country_color_id     => ( is => 'rw', isa => Str );
-    column _unknown_2           => ( is => 'rw', isa => Str );
-    column country_king_user_id => ( is => 'ro', isa => Str );
-    column _unknown_3           => ( is => 'rw', isa => Str );
-    column _unknown_4           => ( is => 'ro', isa => Str );
-    column _unknown_5           => ( is => 'ro', isa => Str );
+    column country_id             => ( is => 'ro', isa => Int );
+    column country_name           => ( is => 'rw', isa => Str );
+    column country_color_id       => ( is => 'rw', isa => Str );
+    column _unknown_2             => ( is => 'rw', isa => Str );
+    column country_king_player_id => ( is => 'ro', isa => Str );
+    column _unknown_3             => ( is => 'rw', isa => Str );
+    column _unknown_4             => ( is => 'ro', isa => Str );
+    column _unknown_5             => ( is => 'ro', isa => Str );
   };
 };
 
@@ -187,11 +187,11 @@ multiple_rows_file towns_defenders => collection {
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::TownDefender';
     attribute index => ( is => 'ro', isa => Int );
-    column user_id         => ( is => 'ro', isa => Str );
-    column user_name       => ( is => 'ro', isa => Str );
-    column town_index      => ( is => 'ro', isa => Str );
-    column _unknown        => ( is => 'ro', isa => Str );
-    column user_country_id => ( is => 'ro', isa => Int );
+    column player_id         => ( is => 'ro', isa => Str );
+    column player_name       => ( is => 'ro', isa => Str );
+    column town_index        => ( is => 'ro', isa => Str );
+    column _unknown          => ( is => 'ro', isa => Str );
+    column player_country_id => ( is => 'ro', isa => Int );
   };
 };
 
@@ -237,15 +237,15 @@ for my $pair (
 }
 
 # 現在参加しているプレーヤリスト
-multiple_rows_file online_users => collection {
+multiple_rows_file online_players => collection {
   path $INDEX_INI->{GUEST_LIST};
   record {
-    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::OnlineUser';
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::OnlinePlayer';
     attribute index => ( is => 'ro', isa => Int );
-    column onlined_at      => ( is => 'ro', isa => Num );
-    column user_name       => ( is => 'ro', isa => Str );
-    column user_country_id => ( is => 'ro', isa => Str );
-    column user_town_index => ( is => 'ro', isa => Str );
+    column onlined_at        => ( is => 'ro', isa => Num );
+    column player_name       => ( is => 'ro', isa => Str );
+    column player_country_id => ( is => 'ro', isa => Str );
+    column player_town_index => ( is => 'ro', isa => Str );
   };
 };
 
@@ -255,11 +255,11 @@ multiple_rows_file countries_rules => collection {
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::CountryRule';
     attribute index => ( is => 'ro', isa => Int );
-    column user_id            => ( is => 'ro', isa => Str );
+    column player_id          => ( is => 'ro', isa => Str );
     column no                 => ( is => 'ro', isa => Int );
     column message            => ( is => 'ro', isa => Str );
-    column user_icon          => ( is => 'ro', isa => Int );
-    column user_name          => ( is => 'ro', isa => Str );
+    column player_icon        => ( is => 'ro', isa => Int );
+    column player_name        => ( is => 'ro', isa => Str );
     column _unknown_1         => ( is => 'ro', isa => Str );
     column wrote_at_formatted => ( is => 'ro', isa => Str );
     column country_color_id   => ( is => 'ro', isa => Int );
@@ -276,8 +276,8 @@ multiple_rows_file countries_bbs => collection {
     attribute index => ( is => 'ro', isa => Int );
     column title              => ( is => 'ro', isa => Str );
     column message            => ( is => 'ro', isa => Str );
-    column user_icon          => ( is => 'ro', isa => Int );
-    column user_name          => ( is => 'ro', isa => Str );
+    column player_icon        => ( is => 'ro', isa => Int );
+    column player_name        => ( is => 'ro', isa => Str );
     column _unknown           => ( is => 'ro', isa => Str );
     column wrote_at_formatted => ( is => 'ro', isa => Str );
     column country_color_id   => ( is => 'ro', isa => Int );

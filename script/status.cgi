@@ -49,11 +49,11 @@ sub STATUS {
 
   # こんなふうにユーザデータいじれるよーっていう例
   # my $db = TextDatabase->database;
-  # my $dir = $db->get_collection('users');
+  # my $dir = $db->get_collection('players');
   # my $file = $dir->file_of_id($kid);
-  # my $user = $file->fetch_row;
-  # $user->money( $user->money + 1 );
-  # $file->store_row($user);
+  # my $player = $file->fetch_row;
+  # $player ->money( $player ->money + 1 );
+  # $file->store_row($player);
 
 	($myear,$mmonth,$mtime) = split(/<>/,$MONTH_DATA[0]);
 	$new_date = sprintf("%02d\年%02d\月", $F_YEAR+$myear, $mmonth);
