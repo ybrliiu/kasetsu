@@ -60,12 +60,12 @@ single_row_file access_counter => collection {
   };
 };
 
-# ユーザ行動ログ
-log_file act_logs => collection {
-  path      'log_file/act_log.cgi';
+# プレイヤー更新ログ
+log_file player_update_logs => collection {
+  path 'log_file/act_log.cgi';
   max_lines 800;
   record {
-    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::ActLog';
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerUpdateLog';
     column line => ( is => 'ro', isa => Str );
   };
 };

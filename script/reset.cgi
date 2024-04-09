@@ -60,7 +60,7 @@ sub RESET_MODE{
 
 	# DATE LIST
 	open(OUT,">$LOG_DIR/date_count.cgi");
-	print OUT @NEW_DATA;
+	print OUT "0<>0<>0<>\n";
 	close(OUT);
 
 	# DEF LIST

@@ -1,10 +1,12 @@
-package Kasetsu::UseCase::Game::PlayersCommandExecutor;
+package Kasetsu::UseCase::Game::PlayersUpdater;
 use Kasetsu::Base;
 use Kasetsu::Infrastructure::Config::GlobalVars qw( load );
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 
 my $INDEX_INI = load('./script/ini_file/index.ini');
+
+# プレイヤーデータの更新とコマンドの実行を行う
 
 sub search_command_executable_users {
   my $db = TextDatabase->database;
