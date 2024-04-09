@@ -50,6 +50,9 @@ my $file = SingleRowFile->new(
 
 subtest 'store and fetch row' => sub {
   my $row = Row->new(a => 1, b => 2);
+
+  is $file->fetch_row(), U();
+
   $file->store_row($row);
   my $fetched_row = $file->fetch_row();
   is $fetched_row, object {

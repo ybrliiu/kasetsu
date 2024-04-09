@@ -1,6 +1,5 @@
 # 進行中
 index.cgiのゲーム更新機能の移植中
-- TextDatabaseのエスケープ処理見直し
 - game_dateの初期化について調べる
 
 # TODO

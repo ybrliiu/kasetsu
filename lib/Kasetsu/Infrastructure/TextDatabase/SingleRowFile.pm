@@ -11,6 +11,8 @@ sub fetch_row {
   my $self = shift;
   open my $fh, '<', $self->path or die $!;
   my $line = <$fh>;
+  return undef if !defined $line;
+
   chomp $line;
   $self->decoder->decode(decode_utf8 $line);
 }
