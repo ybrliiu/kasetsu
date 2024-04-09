@@ -51,7 +51,10 @@ my $file = SingleRowFile->new(
 subtest 'store and fetch row' => sub {
   my $row = Row->new(a => 1, b => 2);
 
-  is $file->fetch_row(), U();
+  like(
+      dies { $file->fetch_row() },
+      qr/ファイルが空です/,
+  );
 
   $file->store_row($row);
   my $fetched_row = $file->fetch_row();
