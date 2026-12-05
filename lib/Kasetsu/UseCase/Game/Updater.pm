@@ -1,20 +1,29 @@
 package Kasetsu::UseCase::Game::Updater;
 use Kasetsu::Base;
-use Kasetsu::Infrastructure::Config::GlobalVars qw( load );
-use aliased 'Kasetsu::Infrastructure::TextDatabase';
-use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
+use Mouse;
+use namespace::autoclean;
 
 use Time::Piece;
 use List::Util qw( max min );
+use Kasetsu::Infrastructure::Config::GlobalVars qw( load );
+
+use aliased 'Kasetsu::Infrastructure::TextDatabase';
+use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use Kasetsu::Infrastructure::Core::Logger qw( log_game log_game_summary );
+use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 
 my $INDEX_INI = load('./script/ini_file/index.ini');
 
-sub update {
-  my $class = shift;
+has db => (
+  is => 'ro',
+  isa => InstanceOf[TextDatabase],
+  default => sub { TextDatabase->database },
+);
 
-  my $db = TextDatabase->database;
-  my $game_date_file = $db->get_collection('game_date');
+sub update {
+  my $self = shift;
+
+  my $game_date_file = $self->db->get_collection('game_date');
   my $game_date = $game_date_file->fetch_row();
   my $time = localtime;
   my $update_time_per_turn = $INDEX_INI->{TIME_REMAKE};
@@ -34,16 +43,17 @@ sub update {
   $game_date->month( $game_date->month + 1 );
   if ( $game_date->month > 12 ) {
     $game_date->month(1);
-    $game_date->year( $game_date->year + 1 );
+    $game_date->elapsed_year( $game_date->elapsed_year + 1 );
   }
   $game_date_file->store_row($game_date);
 
   if ( $is_player_update_log_available ) {
-    my $game_date = sprintf("%02d年%02d月", $year_of_game_start + $game_date->year, $game_date->month);
-    $db->get_collection('player_update_logs')->append_row("===============[$game_date]=================");
+    # Core に持っていきたい
+    my $game_ym = sprintf("%02d年%02d月", $year_of_game_start + $game_date->elapsed_year, $game_date->month);
+    $self->db->get_collection('player_update_logs')->append_row("===============[$game_ym]=================");
   }
 
-  $class->_incrment_countries_months_after_establish($db);
+  $self->_incrment_months_after_establish_of_countries();
 
   if ($game_date->month == 1) {
     log_game($game_date->month . '月:<font color=orange>税金</font>で各武将に給与が支払われました。', $time);
@@ -53,22 +63,23 @@ sub update {
   }
 
   if ($game_date->month == 1 || $game_date->month == 7) {
-    $class->_fluctuate_towns_price($db);
-    $class->_flow_towns_farmer($db);
-    
+    my $towns_file = $self->db->get_collection('towns');
+    my $towns = $towns_file->fetch_all_rows();
+    $self->_fluctuate_towns_price($towns);
+    $self->_flow_towns_farmer($towns);
+    $towns_file->store_all_rows($towns);
+  }
+
   # イベントの実行
   # 別モジュールでやったほうがいいかも
   # 1,7月に1/40の確率でイベント発生 イベントは6種類あり、いずれかが実行される
   # もとのコードでは毎月1/40の確率でイベントのログが記録されるが、実際にイベントの処理が行われるのは1,7月のみになっていた
-  }
 
 }
 
 sub _incrment_months_after_establish_of_countries {
-  state $c = compilte(Invocant, InstanceOf[TextDatabase]);
-  my ($class, $db) = $c->(@_);
-
-  my $countries_file = $db->get_collection('countries');
+  my $self = shift;
+  my $countries_file = $self->db->get_collection('countries');
   my $countries = $countries_file->fetch_all_rows();
   for my $country (@$countries) {
     $country->months_after_establish( $country->months_after_establish + 1 );
@@ -77,11 +88,9 @@ sub _incrment_months_after_establish_of_countries {
 }
 
 sub _fluctuate_towns_price {
-  state $c = compilte(Invocant, InstanceOf[TextDatabase]);
-  my ($class, $db) = $c->(@_);
+  state $c = compilte(Invocant, ArrayRef[InstanceOf[TownDTO]]);
+  my ($self, $towns) = $c->(@_);
 
-  my $towns_file = $db->get_collection('towns');
-  my $towns = $towns_file->fetch_all_rows();
   for my $town (@$towns) {
     if ( int(rand(2)) == 0 ) {
       my $fluctuated_price = $town->price + int(rand(50)) / 100;
@@ -95,11 +104,9 @@ sub _fluctuate_towns_price {
 }
 
 sub _flow_towns_farmer {
-  state $c = compilte(Invocant, InstanceOf[TextDatabase]);
-  my ($class, $db) = $c->(@_);
+  state $c = compilte(Invocant, ArrayRef[InstanceOf[TownDTO]]);
+  my ($self, $towns) = $c->(@_);
 
-  my $towns_file = $db->get_collection('towns');
-  my $towns = $towns_file->fetch_all_rows();
   for my $town (@$towns) {
     if ($town->loyalty >= 50) {
       my $inflow_farmer = max( int(80 * ($town->loyalty - 50)), 500 );
