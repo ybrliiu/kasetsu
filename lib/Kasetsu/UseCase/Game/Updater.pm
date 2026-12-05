@@ -3,14 +3,14 @@ use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 
-use Time::Piece;
-use List::Util qw( max min );
-use Kasetsu::Infrastructure::Config::GlobalVars qw( load );
-
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use Kasetsu::Infrastructure::Core::Logger qw( log_game log_game_summary );
 use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
+
+use Time::Piece;
+use List::Util qw( max min );
+use Kasetsu::Infrastructure::Config::GlobalVars qw( load );
 
 my $INDEX_INI = load('./script/ini_file/index.ini');
 
@@ -120,5 +120,7 @@ sub _flow_towns_farmer {
     }
   }
 }
+
+__PACKAGE__->meta->make_immutable();
 
 1;
