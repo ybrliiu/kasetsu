@@ -7,6 +7,7 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use Kasetsu::Infrastructure::Core::Logger qw( log_game log_game_summary );
 use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
+use aliased 'Kasetsu::UseCase::Core::GameYM';
 
 use Time::Piece;
 use List::Util qw( max min );
@@ -28,7 +29,6 @@ sub update {
   my $time = localtime;
   my $update_time_per_turn = $INDEX_INI->{TIME_REMAKE};
   my $is_player_update_log_available = $INDEX_INI->{ACT_LOG};
-  my $year_of_game_start = $INDEX_INI->{F_YEAR};
 
   return unless $game_date->month_end_at + $update_time_per_turn < time;
 
@@ -48,9 +48,11 @@ sub update {
   $game_date_file->store_row($game_date);
 
   if ( $is_player_update_log_available ) {
-    # Core に持っていきたい
-    my $game_ym = sprintf("%02d年%02d月", $year_of_game_start + $game_date->elapsed_year, $game_date->month);
-    $self->db->get_collection('player_update_logs')->append_row("===============[$game_ym]=================");
+    my $game_ym = GameYM->new(
+      year_of_game_start => $INDEX_INI->{F_YEAR},
+      game_date_dto => $game_date,
+    );
+    $self->db->get_collection('player_update_logs')->append_row("===============[@{[ $game_ym->format() ]}]=================");
   }
 
   $self->_incrment_months_after_establish_of_countries();

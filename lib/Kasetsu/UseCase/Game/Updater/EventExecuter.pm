@@ -4,6 +4,7 @@ use Mouse;
 use namespace::autoclean;
 
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
+use aliased 'Kasetsu::UseCase::Core::GameYM';
 
 use List::Util qw( min );
 use Kasetsu::Infrastructure::Core::Logger qw( log_game log_game_summary );
@@ -14,7 +15,6 @@ has db => (
   default => sub { TextDatabase->database },
 );
 
-# TODO: processは TypedCodeRef にする
 my @EVENT_PROCESSES = (
   sub {
     my $town = shift;
@@ -58,7 +58,8 @@ my @EVENT_LOG_MESSAGES = (
 );
 
 sub execute {
-  my ($self, $time) = @_;
+  state $c = compile_named(Invocant, game_ym => InstanceOf[GameYM], time => InstanceOf['Time::Piece']);
+  my ($self, $game_ym, $time) = $c->(@_);
 
   if ( int(rand(40)) == 0 ) {
 
@@ -70,9 +71,9 @@ sub execute {
     }
     $towns_file->store_all_rows($towns);
 
-    # TODO:
-    log_game($EVENT_LOG_MESSAGES[$occur_event_index], $time);
-    log_game_summary($EVENT_LOG_MESSAGES[$occur_event_index], $time);
+    my $log_message = "<font color=red>【イベント】</font>[@{[ $game_ym->format() ]}]$EVENT_LOG_MESSAGES[$occur_event_index]";
+    log_game($log_message, $time);
+    log_game_summary($log_message, $time);
   }
 }
 
