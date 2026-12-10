@@ -1,5 +1,6 @@
 package Kasetsu::Infrastructure::PerlFileDatabase::Declare;
 use Kasetsu::Base;
+no feature 'signatures';
 use Exporter qw( import );
 
 use aliased 'Kasetsu::Infrastructure::PerlFileDatabase::Database';

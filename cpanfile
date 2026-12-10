@@ -4,7 +4,7 @@ requires 'strictures';
 requires 'Import::Base';
 requires 'aliased';
 requires 'namespace::autoclean';
-requires 'Type::Tiny', '== 1.010004';
+requires 'Type::Tiny', '>= 2.008000';
 requires 'Function::Return', '== 0.07';
 requires 'Mouse', '== 2.5.9';
 requires 'Exception::Tiny', '== 0.2.1';
@@ -21,6 +21,7 @@ requires 'CGI::Emulate::PSGI', '== 0.23';
 requires 'Sub::Retry', '== 0.06';
 requires 'Type::Utils::Generics', git => 'git@github.com:ybrliiu/p5-Type-Utils-Generics.git';
 requires 'Types::TypedCodeRef';
+requires 'Cpanel::JSON::XS', '>= 4.30';
 
 on test => sub {
   requires 'Test2::Harness', '== 0.001099';

@@ -1,5 +1,5 @@
 package Kasetsu::Base;
-use 5.030000;
+use 5.044000;
 use strictures version => 2;
 use warnings;
 use utf8;
@@ -10,10 +10,10 @@ our @IMPORT_MODULES = (
   'utf8',
   '-bareword::filehandles',
   'strictures'      => [ version => 2 ],
-  'feature'         => [qw( :5.32 )],
-  '-indirect'       => ['fatal'],
+  'feature'         => [qw( :5.44 )],
   'Type::Params'    => [qw( compile compile_named Invocant )],
   'Types::Standard' => [qw( -types )],
+  'Sub::WrapInType' => [qw( install_method )],
 );
 
 1;
