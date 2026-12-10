@@ -1,6 +1,5 @@
 package Kasetsu::UseCase::Game::Updater;
 use Kasetsu::Base;
-use Mouse;
 use namespace::autoclean;
 
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
@@ -18,13 +17,7 @@ use Sub::WrapInType qw( install_method );
 
 my $INDEX_INI = load('./script/ini_file/index.ini');
 
-has db => (
-  is => 'ro',
-  isa => InstanceOf[TextDatabase],
-  default => sub { TextDatabase->database },
-);
-
-install_method update => [], [], sub ($class) {
+sub update($class) {
 
   my $db = TextDatabase->database;
   my $game_date_file = $db->get_collection('game_date');
@@ -78,11 +71,9 @@ install_method update => [], [], sub ($class) {
   # EventExecuter->execute(
   # );
 
-  return;
-};
+}
 
-sub _increment_months_after_establish_of_countries {
-  my $class= shift;
+sub _increment_months_after_establish_of_countries($class) {
   my $countries_file = TextDatabase->database->get_collection('countries');
   my $countries = $countries_file->fetch_all_rows();
   for my $country (@$countries) {
@@ -91,10 +82,7 @@ sub _increment_months_after_establish_of_countries {
   $countries_file->store_all_rows($countries);
 }
 
-sub _fluctuate_towns_price {
-  state $c = compilte(Invocant, ArrayRef[InstanceOf[TownDTO]]);
-  my ($class, $towns) = $c->(@_);
-
+install_method _fluctuate_towns_price => ArrayRef[ InstanceOf[TownDTO] ], [] => sub ($class, $towns) {
   for my $town (@$towns) {
     if ( int(rand(2)) == 0 ) {
       my $fluctuated_price = $town->price + int(rand(50)) / 100;
@@ -105,12 +93,9 @@ sub _fluctuate_towns_price {
       $town->price( max(0.8, $fluctuated_price) );
     }
   }
-}
+};
 
-sub _flow_towns_farmer {
-  state $c = compilte(Invocant, ArrayRef[InstanceOf[TownDTO]]);
-  my ($class, $towns) = $c->(@_);
-
+install_method _flow_towns_farmer => ArrayRef[ InstanceOf[TownDTO] ], [] => sub ($class, $towns) {
   for my $town (@$towns) {
     if ($town->loyalty >= 50) {
       my $inflow_farmer = max( int(80 * ($town->loyalty - 50)), 500 );
@@ -123,6 +108,6 @@ sub _flow_towns_farmer {
       $town->farmer($farmer);
     }
   }
-}
+};
 
 1;

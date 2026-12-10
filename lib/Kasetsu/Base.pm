@@ -13,7 +13,7 @@ our @IMPORT_MODULES = (
   'feature'         => [qw( :5.44 )],
   'Type::Params'    => [qw( compile compile_named Invocant )],
   'Types::Standard' => [qw( -types )],
-  'Sub::WrapInType' => [qw( install_method )],
+  'Sub::WrapInType' => [qw( wrap_sub wrap_method install_sub install_method )],
 );
 
 1;
