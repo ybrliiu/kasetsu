@@ -1,8 +1,10 @@
 # 進行中
 index.cgiのゲーム更新機能の移植中
-- UseCase層をインスタンス化するかどうか悩み中
-- index.iniの名前をわかりやすくする変換層が必要では?
+- Sub::WrapInType のエラーメッセージをわかりやすくする
+- index.iniの名前をわかりやすくする変換層が必要では? Infrastructure::Config::GlobalVars::DescriptiveAlias みたいな感じで
+- テスト書く
 - 将来的に log file のViewとの分離も考えたい
+- UseCase層は基本インスタンス化しない
 
 # TODO
 - ロードマップを作成する

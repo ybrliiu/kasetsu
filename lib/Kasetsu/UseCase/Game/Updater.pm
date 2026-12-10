@@ -43,11 +43,11 @@ sub update($class) {
   $game_date_file->store_row($game_date);
 
   my $is_player_update_log_available = $INDEX_INI->{ACT_LOG};
+  my $game_ym = GameYM->new(
+    year_of_game_start => $INDEX_INI->{F_YEAR},
+    game_date_dto => $game_date,
+  );
   if ( $is_player_update_log_available ) {
-    my $game_ym = GameYM->new(
-      year_of_game_start => $INDEX_INI->{F_YEAR},
-      game_date_dto => $game_date,
-    );
     $db->get_collection('player_update_logs')->append_row("===============[@{[ $game_ym->format() ]}]=================");
   }
 
@@ -68,8 +68,10 @@ sub update($class) {
     $towns_file->store_all_rows($towns);
   }
 
-  # EventExecuter->execute(
-  # );
+  EventExecuter->execute(
+    game_ym => $game_ym,
+    time => $time,
+  );
 
 }
 
@@ -111,3 +113,7 @@ install_method _flow_towns_farmer => ArrayRef[ InstanceOf[TownDTO] ], [] => sub 
 };
 
 1;
+
+__END__
+
+

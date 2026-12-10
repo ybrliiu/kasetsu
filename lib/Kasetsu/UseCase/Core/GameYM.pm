@@ -16,10 +16,9 @@ has game_date_dto => (
   required => 1,
 );
 
-sub format :method {
-  my $self = shift;
+install_method format => [], Str, sub ($self) {
   sprintf('%02d年%02d月', $self->year_of_game_start + $self->elapsed_year, $self->month);
-}
+};
 
 __PACKAGE__->meta->make_immutable();
 
