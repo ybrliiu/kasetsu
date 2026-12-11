@@ -13,27 +13,33 @@ use List::Util qw( min );
 my @EVENT_PROCESSES = (
   wrap_sub(InstanceOf[TownDTO], [], sub ($town) {
     $town->farm( int($town->farm * 0.8) );
+    return;
   }),
   wrap_sub(InstanceOf[TownDTO], [], sub ($town) {
     $town->farm( int($town->farm * 0.9) );
     $town->business( int($town->business * 0.9) );
     $town->wall( int($town->wall * 0.9) );
+    return;
   }),
   wrap_sub(InstanceOf[TownDTO], [], sub ($town) {
     $town->farmer( int($town->farmer * 0.8) );
+    return;
   }),
   wrap_sub(InstanceOf[TownDTO], [], sub ($town) {
     $town->farm( min( int($town->farm * 1.2), $town->farm_max ) );
+    return;
   }),
   wrap_sub(InstanceOf[TownDTO], [], sub ($town) {
     $town->farm( int($town->farm * 0.8) );
     $town->business( int($town->business * 0.8) );
     $town->wall( int($town->wall * 0.8) );
     $town->farmer( int($town->farmer * 0.9) );
+    return;
   }),
   wrap_sub(InstanceOf[TownDTO], [], sub ($town) {
     $town->business( min( int($town->business * 1.1), $town->business_max ) );
     $town->farmer( min( int($town->farmer * 1.1), $town->farmer_max ) );
+    return;
   }),
 );
 
@@ -46,15 +52,15 @@ my @EVENT_LOG_MESSAGES = (
   '各町の商店が賑わっています。',
 );
 
-install_method execute => +{ game_ym => InstanceOf[GameYM], time => InstanceOf['Time::Piece'] }, [], sub ($class, %args) {
-  my ($game_ym, $time) = @args{qw( game_ym time )};
+install_method execute => +{ game_ym => InstanceOf[GameYM], time => InstanceOf['Time::Piece'] }, [], sub ($class, $args) {
+  my ($game_ym, $time) = @$args{qw( game_ym time )};
 
   if ( int(rand(40)) == 0 ) {
     my $towns_file = TextDatabase->database->get_collection('towns');
     my $towns = $towns_file->fetch_all_rows();
     my $occur_event_index = int(rand(@EVENT_PROCESSES));
     for my $town (@$towns) {
-      $EVENT_PROCESSES[$occur_event_index]->execute($town);
+      $EVENT_PROCESSES[$occur_event_index]->($town);
     }
     $towns_file->store_all_rows($towns);
 
@@ -62,6 +68,7 @@ install_method execute => +{ game_ym => InstanceOf[GameYM], time => InstanceOf['
     log_game($log_message, $time);
     log_game_summary($log_message, $time);
   }
+  ();
 };
 
 1;

@@ -289,21 +289,21 @@ multiple_rows_file countries_bbs => collection {
 };
 
 # マップログ
-log_file map_log => collection {
+log_file game_log => collection {
   path      $INDEX_INI->{MAP_LOG_LIST};
   max_lines $INDEX_INI->{MAP_LOG_LIST_MAX_LINES};
   record {
-    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::MapLog';
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::GameLog';
     column line => ( is => 'ro', isa => Str );
   };
 };
 
 # 史記
-log_file history_log => collection {
+log_file game_summary_log => collection {
   path      $INDEX_INI->{MAP_LOG_LIST2};
   max_lines $INDEX_INI->{MAP_LOG_LIST2_MAX_LINES};
   record {
-    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::HistoryLog';
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::GameSummaryLog';
     column line => ( is => 'ro', isa => Str );
   };
 };

@@ -7,7 +7,7 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase';
 our @EXPORT_OK = qw( log_game log_game_summary );
 
 sub log_game {
-  state $c = compilte(Str, InstanceOf['Time::Piece']);
+  state $c = compile(Str, InstanceOf['Time::Piece']);
   my ($message, $time) = $c->(@_);
 
   my $log_file = TextDatabase->database->get_collection('game_log');
@@ -15,7 +15,7 @@ sub log_game {
 }
 
 sub log_game_summary {
-  state $c = compilte(Str, InstanceOf['Time::Piece']);
+  state $c = compile(Str, InstanceOf['Time::Piece']);
   my ($message, $time) = $c->(@_);
 
   my $log_file = TextDatabase->database->get_collection('game_summary_log');
