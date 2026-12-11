@@ -90,9 +90,10 @@ install_method _fluctuate_towns_price => ArrayRef[ InstanceOf[TownDTO] ], [] => 
       $town->price( max(0.8, $fluctuated_price) );
     }
   }
+  ();
 };
 
-install_method _flow_towns_farmer => ArrayRef[ InstanceOf[TownDTO] ], [] => sub ($class, $towns) {
+install_method _flow_towns_farmer => ArrayRef[ InstanceOf[TownDTO] ], [], sub ($class, $towns) {
   for my $town (@$towns) {
     if ($town->loyalty >= 50) {
       my $inflow_farmer = max( int(80 * ($town->loyalty - 50)), 500 );
@@ -105,6 +106,7 @@ install_method _flow_towns_farmer => ArrayRef[ InstanceOf[TownDTO] ], [] => sub 
       $town->farmer($farmer);
     }
   }
+  ();
 };
 
 1;

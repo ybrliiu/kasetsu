@@ -8,8 +8,10 @@ use constant {
   UPDATE_TIME_PER_TURN           => $INDEX_INI->{TIME_REMAKE},
   IS_PLAYER_UPDATE_LOG_AVAILABLE => $INDEX_INI->{ACT_LOG},
   YEAR_OF_GAME_START             => $INDEX_INI->{F_YEAR},
-  MAX_FARMER                     => $INDEX_INI->{MAX_FARMER},
+  # MAX_FARMER                     => $INDEX_INI->{NOU_MAX},
 };
+
+sub MAX_FARMER { $INDEX_INI->{NOU_MAX} }
 
 1;
 
