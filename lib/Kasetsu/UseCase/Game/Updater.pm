@@ -79,7 +79,7 @@ sub _increment_months_after_establish_of_countries($class) {
   $countries_file->store_all_rows($countries);
 }
 
-install_method _fluctuate_towns_price => ArrayRef[ InstanceOf[TownDTO] ], [] => sub ($class, $towns) {
+install_method _fluctuate_towns_price => ArrayRef[ InstanceOf[TownDTO] ], [], sub ($class, $towns) {
   for my $town (@$towns) {
     if ( int(rand(2)) == 0 ) {
       my $fluctuated_price = $town->price + int(rand(50)) / 100;
