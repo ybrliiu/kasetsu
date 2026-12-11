@@ -10,12 +10,12 @@ DISTRIBUTIONS
       POSIX::strftime::Compiler 0.30
       Time::Local 0
       perl 5.008001
-  B-Hooks-EndOfScope-0.24
-    pathname: E/ET/ETHER/B-Hooks-EndOfScope-0.24.tar.gz
+  B-Hooks-EndOfScope-0.28
+    pathname: E/ET/ETHER/B-Hooks-EndOfScope-0.28.tar.gz
     provides:
-      B::Hooks::EndOfScope 0.24
-      B::Hooks::EndOfScope::PP 0.24
-      B::Hooks::EndOfScope::XS 0.24
+      B::Hooks::EndOfScope 0.28
+      B::Hooks::EndOfScope::PP 0.28
+      B::Hooks::EndOfScope::XS 0.28
     requirements:
       ExtUtils::MakeMaker 0
       Hash::Util::FieldHash 0
@@ -105,6 +105,28 @@ DISTRIBUTIONS
       Class::Accessor::Lite 0.08
     requirements:
       ExtUtils::MakeMaker 6.36
+  Class-ISA-0.36
+    pathname: S/SM/SMUELLER/Class-ISA-0.36.tar.gz
+    provides:
+      Class::ISA 0.36
+    requirements:
+      ExtUtils::MakeMaker 0
+      if 0
+  Class-InsideOut-1.14
+    pathname: D/DA/DAGOLDEN/Class-InsideOut-1.14.tar.gz
+    provides:
+      Class::InsideOut 1.14
+    requirements:
+      Carp 0
+      Class::ISA 0
+      Exporter 0
+      ExtUtils::MakeMaker 6.17
+      Scalar::Util 1.09
+      Storable 0
+      overload 0
+      perl 5.008
+      strict 0
+      vars 0
   Class-Inspector-1.36
     pathname: P/PL/PLICEASE/Class-Inspector-1.36.tar.gz
     provides:
@@ -134,31 +156,50 @@ DISTRIBUTIONS
       perl 5.006
       strict 0
       warnings 0
-  Clone-PP-1.07
-    pathname: N/NE/NEILB/Clone-PP-1.07.tar.gz
+  Class-Method-Modifiers-2.15
+    pathname: E/ET/ETHER/Class-Method-Modifiers-2.15.tar.gz
     provides:
-      Clone::PP 1.07
+      Class::Method::Modifiers 2.15
+    requirements:
+      B 0
+      Carp 0
+      Exporter 0
+      ExtUtils::MakeMaker 0
+      base 0
+      perl 5.006
+      strict 0
+      warnings 0
+  Clone-0.51
+    pathname: A/AT/ATOOMIC/Clone-0.51.tar.gz
+    provides:
+      Clone 0.51
+    requirements:
+      ExtUtils::MakeMaker 0
+  Clone-PP-1.09
+    pathname: N/NE/NEILB/Clone-PP-1.09.tar.gz
+    provides:
+      Clone::PP 1.09
     requirements:
       Exporter 0
       ExtUtils::MakeMaker 0
       perl 5.006
       strict 0
-      vars 0
       warnings 0
-  Cookie-Baker-0.11
-    pathname: K/KA/KAZEBURO/Cookie-Baker-0.11.tar.gz
+  Cookie-Baker-0.14
+    pathname: K/KA/KAZEBURO/Cookie-Baker-0.14.tar.gz
     provides:
-      Cookie::Baker 0.11
+      Cookie::Baker 0.14
     requirements:
       Exporter 0
       Module::Build::Tiny 0.035
       URI::Escape 0
       perl 5.008001
-  Cpanel-JSON-XS-4.18
-    pathname: R/RU/RURBAN/Cpanel-JSON-XS-4.18.tar.gz
+  Cpanel-JSON-XS-4.83
+    pathname: R/RU/RURBAN/Cpanel-JSON-XS-4.83.tar.gz
     provides:
-      Cpanel::JSON::XS 4.18
-      Cpanel::JSON::XS::Type undef
+      Cpanel::JSON::XS 4.83
+      Cpanel::JSON::XS::Boolean 4.83
+      Cpanel::JSON::XS::Type 4.83
     requirements:
       Carp 0
       Config 0
@@ -170,15 +211,16 @@ DISTRIBUTIONS
       overload 0
       strict 0
       warnings 0
-  Data-OptList-0.110
-    pathname: R/RJ/RJBS/Data-OptList-0.110.tar.gz
+  Data-OptList-0.115
+    pathname: R/RJ/RJBS/Data-OptList-0.115.tar.gz
     provides:
-      Data::OptList 0.110
+      Data::OptList 0.115
     requirements:
-      ExtUtils::MakeMaker 0
+      ExtUtils::MakeMaker 6.78
       List::Util 0
-      Params::Util 0
+      Params::SomeUtil 0
       Sub::Install 0.921
+      perl 5.012
       strict 0
       warnings 0
   Data-Printer-0.40
@@ -204,31 +246,18 @@ DISTRIBUTIONS
       Term::ANSIColor 3
       Test::More 0.88
       version 0.77
-  Data-UUID-1.224
-    pathname: R/RJ/RJBS/Data-UUID-1.224.tar.gz
+  Data-UUID-1.227
+    pathname: G/GT/GTERMARS/Data-UUID-1.227.tar.gz
     provides:
-      Data::UUID 1.224
+      Data::UUID 1.227
     requirements:
       Digest::MD5 0
       ExtUtils::MakeMaker 0
-  Devel-CheckCompiler-0.07
-    pathname: S/SY/SYOHEX/Devel-CheckCompiler-0.07.tar.gz
+  Devel-StackTrace-2.05
+    pathname: D/DR/DROLSKY/Devel-StackTrace-2.05.tar.gz
     provides:
-      Devel::AssertC99 undef
-      Devel::CheckCompiler 0.07
-    requirements:
-      Exporter 0
-      ExtUtils::CBuilder 0
-      File::Temp 0
-      Module::Build::Tiny 0.035
-      Test::More 0.98
-      parent 0
-      perl 5.008001
-  Devel-StackTrace-2.04
-    pathname: D/DR/DROLSKY/Devel-StackTrace-2.04.tar.gz
-    provides:
-      Devel::StackTrace 2.04
-      Devel::StackTrace::Frame 2.04
+      Devel::StackTrace 2.05
+      Devel::StackTrace::Frame 2.05
     requirements:
       ExtUtils::MakeMaker 0
       File::Spec 0
@@ -278,76 +307,27 @@ DISTRIBUTIONS
       Test::Requires 0
       parent 0
       perl 5.008005
-  Exporter-Tiny-1.002001
-    pathname: T/TO/TOBYINK/Exporter-Tiny-1.002001.tar.gz
+  Exporter-Tiny-1.006003
+    pathname: T/TO/TOBYINK/Exporter-Tiny-1.006003.tar.gz
     provides:
-      Exporter::Shiny 1.002001
-      Exporter::Tiny 1.002001
+      Exporter::Shiny 1.006003
+      Exporter::Tiny 1.006003
     requirements:
       ExtUtils::MakeMaker 6.17
       perl 5.006001
-  ExtUtils-Config-0.008
-    pathname: L/LE/LEONT/ExtUtils-Config-0.008.tar.gz
+  File-HomeDir-1.006
+    pathname: R/RE/REHSACK/File-HomeDir-1.006.tar.gz
     provides:
-      ExtUtils::Config 0.008
-    requirements:
-      Data::Dumper 0
-      ExtUtils::MakeMaker 6.30
-      strict 0
-      warnings 0
-  ExtUtils-Depends-0.8000
-    pathname: X/XA/XAOC/ExtUtils-Depends-0.8000.tar.gz
-    provides:
-      ExtUtils::Depends 0.8000
-    requirements:
-      Data::Dumper 0
-      ExtUtils::MakeMaker 0
-      File::Spec 0
-      IO::File 0
-      perl 5.006
-  ExtUtils-Helpers-0.026
-    pathname: L/LE/LEONT/ExtUtils-Helpers-0.026.tar.gz
-    provides:
-      ExtUtils::Helpers 0.026
-      ExtUtils::Helpers::Unix 0.026
-      ExtUtils::Helpers::VMS 0.026
-      ExtUtils::Helpers::Windows 0.026
-    requirements:
-      Carp 0
-      Exporter 5.57
-      ExtUtils::MakeMaker 0
-      File::Basename 0
-      File::Copy 0
-      File::Spec::Functions 0
-      Text::ParseWords 3.24
-      perl 5.006
-      strict 0
-      warnings 0
-  ExtUtils-InstallPaths-0.012
-    pathname: L/LE/LEONT/ExtUtils-InstallPaths-0.012.tar.gz
-    provides:
-      ExtUtils::InstallPaths 0.012
-    requirements:
-      Carp 0
-      ExtUtils::Config 0.002
-      ExtUtils::MakeMaker 0
-      File::Spec 0
-      perl 5.006
-      strict 0
-      warnings 0
-  File-HomeDir-1.004
-    pathname: R/RE/REHSACK/File-HomeDir-1.004.tar.gz
-    provides:
-      File::HomeDir 1.004
-      File::HomeDir::Darwin 1.004
-      File::HomeDir::Darwin::Carbon 1.004
-      File::HomeDir::Darwin::Cocoa 1.004
-      File::HomeDir::Driver 1.004
-      File::HomeDir::FreeDesktop 1.004
-      File::HomeDir::MacOS9 1.004
-      File::HomeDir::Test 1.004
-      File::HomeDir::Unix 1.004
-      File::HomeDir::Windows 1.004
+      File::HomeDir 1.006
+      File::HomeDir::Darwin 1.006
+      File::HomeDir::Darwin::Carbon 1.006
+      File::HomeDir::Darwin::Cocoa 1.006
+      File::HomeDir::Driver 1.006
+      File::HomeDir::FreeDesktop 1.006
+      File::HomeDir::MacOS9 1.006
+      File::HomeDir::Test 1.006
+      File::HomeDir::Unix 1.006
+      File::HomeDir::Windows 1.006
     requirements:
       Carp 0
       Cwd 3.12
@@ -365,10 +345,10 @@ DISTRIBUTIONS
       File::ReadBackwards 1.05
     requirements:
       ExtUtils::MakeMaker 0
-  File-ShareDir-1.116
-    pathname: R/RE/REHSACK/File-ShareDir-1.116.tar.gz
+  File-ShareDir-1.118
+    pathname: R/RE/REHSACK/File-ShareDir-1.118.tar.gz
     provides:
-      File::ShareDir 1.116
+      File::ShareDir 1.118
     requirements:
       Carp 0
       Class::Inspector 1.12
@@ -377,25 +357,13 @@ DISTRIBUTIONS
       File::Spec 0.80
       perl 5.008001
       warnings 0
-  File-ShareDir-Install-0.13
-    pathname: E/ET/ETHER/File-ShareDir-Install-0.13.tar.gz
+  File-Which-1.27
+    pathname: P/PL/PLICEASE/File-Which-1.27.tar.gz
     provides:
-      File::ShareDir::Install 0.13
-    requirements:
-      Carp 0
-      Exporter 0
-      ExtUtils::MakeMaker 0
-      File::Spec 0
-      IO::Dir 0
-      perl 5.006
-      strict 0
-      warnings 0
-  File-Which-1.23
-    pathname: P/PL/PLICEASE/File-Which-1.23.tar.gz
-    provides:
-      File::Which 1.23
+      File::Which 1.27
     requirements:
       ExtUtils::MakeMaker 0
+      base 0
       perl 5.006
   File-pushd-1.016
     pathname: D/DA/DAGOLDEN/File-pushd-1.016.tar.gz
@@ -420,15 +388,15 @@ DISTRIBUTIONS
     requirements:
       ExtUtils::MakeMaker 0
       perl 5.008001
-  Function-Parameters-2.001003
-    pathname: M/MA/MAUKE/Function-Parameters-2.001003.tar.gz
+  Function-Parameters-2.002006
+    pathname: M/MA/MAUKE/Function-Parameters-2.002006.tar.gz
     provides:
-      Function::Parameters 2.001003
-      Function::Parameters::Info 2.001003
-      Function::Parameters::Param 2.001003
+      Function::Parameters 2.002006
+      Function::Parameters::Info 2.002006
+      Function::Parameters::Param 2.002006
     requirements:
       Carp 0
-      ExtUtils::MakeMaker 0
+      ExtUtils::MakeMaker 7.0
       File::Find 0
       File::Spec 0
       Scalar::Util 0
@@ -451,11 +419,11 @@ DISTRIBUTIONS
       Sub::Util 0
       attributes 0
       perl 5.014004
-  Gazelle-0.49
-    pathname: K/KA/KAZEBURO/Gazelle-0.49.tar.gz
+  Gazelle-0.51
+    pathname: K/KA/KAZEBURO/Gazelle-0.51.tar.gz
     provides:
-      Gazelle 0.49
-      Plack::Handler::Gazelle 0.49
+      Gazelle 0.51
+      Plack::Handler::Gazelle 0.51
     requirements:
       ExtUtils::CBuilder 0
       Guard 0
@@ -471,31 +439,38 @@ DISTRIBUTIONS
       Guard 1.023
     requirements:
       ExtUtils::MakeMaker 0
-  HTML-Parser-3.72
-    pathname: G/GA/GAAS/HTML-Parser-3.72.tar.gz
+  HTML-Parser-3.87
+    pathname: O/OA/OALDERS/HTML-Parser-3.87.tar.gz
     provides:
-      HTML::Entities 3.69
-      HTML::Filter 3.72
-      HTML::HeadParser 3.71
-      HTML::LinkExtor 3.69
-      HTML::Parser 3.72
-      HTML::PullParser 3.57
-      HTML::TokeParser 3.69
+      HTML::Entities 3.87
+      HTML::Filter 3.87
+      HTML::HeadParser 3.87
+      HTML::LinkExtor 3.87
+      HTML::Parser 3.87
+      HTML::PullParser 3.87
+      HTML::TokeParser 3.87
     requirements:
-      ExtUtils::MakeMaker 0
-      HTML::Tagset 3
+      Carp 0
+      Exporter 0
+      ExtUtils::MakeMaker 6.52
+      HTML::Tagset 0
+      HTTP::Headers 0
+      IO::File 0
+      URI 0
+      URI::URL 0
       XSLoader 0
-      perl 5.008
-  HTML-Tagset-3.20
-    pathname: P/PE/PETDANCE/HTML-Tagset-3.20.tar.gz
+      strict 0
+  HTML-Tagset-3.24
+    pathname: P/PE/PETDANCE/HTML-Tagset-3.24.tar.gz
     provides:
-      HTML::Tagset 3.20
+      HTML::Tagset 3.24
     requirements:
-      ExtUtils::MakeMaker 0
-  HTTP-Date-6.05
-    pathname: O/OA/OALDERS/HTTP-Date-6.05.tar.gz
+      ExtUtils::MakeMaker 6.46
+      perl 5.010001
+  HTTP-Date-6.08
+    pathname: O/OA/OALDERS/HTTP-Date-6.08.tar.gz
     provides:
-      HTTP::Date 6.05
+      HTTP::Date 6.08
     requirements:
       Exporter 0
       ExtUtils::MakeMaker 0
@@ -503,10 +478,10 @@ DISTRIBUTIONS
       Time::Zone 0
       perl 5.006002
       strict 0
-  HTTP-Entity-Parser-0.22
-    pathname: K/KA/KAZEBURO/HTTP-Entity-Parser-0.22.tar.gz
+  HTTP-Entity-Parser-0.26
+    pathname: K/KA/KAZEBURO/HTTP-Entity-Parser-0.26.tar.gz
     provides:
-      HTTP::Entity::Parser 0.22
+      HTTP::Entity::Parser 0.26
       HTTP::Entity::Parser::JSON undef
       HTTP::Entity::Parser::MultiPart undef
       HTTP::Entity::Parser::OctetStream undef
@@ -530,41 +505,41 @@ DISTRIBUTIONS
       HTTP::Date 0
       Module::Build::Tiny 0.035
       perl 5.008001
-  HTTP-Message-6.18
-    pathname: O/OA/OALDERS/HTTP-Message-6.18.tar.gz
+  HTTP-Message-7.04
+    pathname: O/OA/OALDERS/HTTP-Message-7.04.tar.gz
     provides:
-      HTTP::Config 6.18
-      HTTP::Headers 6.18
-      HTTP::Headers::Auth 6.18
-      HTTP::Headers::ETag 6.18
-      HTTP::Headers::Util 6.18
-      HTTP::Message 6.18
-      HTTP::Request 6.18
-      HTTP::Request::Common 6.18
-      HTTP::Response 6.18
-      HTTP::Status 6.18
+      HTTP::Config 7.04
+      HTTP::Headers 7.04
+      HTTP::Headers::Auth 7.04
+      HTTP::Headers::ETag 7.04
+      HTTP::Headers::Util 7.04
+      HTTP::Message 7.04
+      HTTP::Request 7.04
+      HTTP::Request::Common 7.04
+      HTTP::Response 7.04
+      HTTP::Status 7.04
     requirements:
       Carp 0
-      Compress::Raw::Zlib 0
-      Encode 2.21
+      Clone 0.46
+      Compress::Raw::Bzip2 0
+      Compress::Raw::Zlib 2.062
+      Encode 3.01
       Encode::Locale 1
       Exporter 5.57
       ExtUtils::MakeMaker 0
+      File::Spec 0
       HTTP::Date 6
       IO::Compress::Bzip2 2.021
       IO::Compress::Deflate 0
       IO::Compress::Gzip 0
       IO::HTML 0
-      IO::Uncompress::Bunzip2 2.021
-      IO::Uncompress::Gunzip 0
       IO::Uncompress::Inflate 0
       IO::Uncompress::RawInflate 0
       LWP::MediaTypes 6
       MIME::Base64 2.1
       MIME::QuotedPrint 0
-      Storable 0
       URI 1.10
-      base 0
+      parent 0
       perl 5.008001
       strict 0
       warnings 0
@@ -586,15 +561,16 @@ DISTRIBUTIONS
     requirements:
       ExtUtils::MakeMaker 0
       perl 5.008001
-  IO-HTML-1.001
-    pathname: C/CJ/CJM/IO-HTML-1.001.tar.gz
+  IO-HTML-1.004
+    pathname: C/CJ/CJM/IO-HTML-1.004.tar.gz
     provides:
-      IO::HTML 1.001
+      IO::HTML 1.004
     requirements:
       Carp 0
       Encode 2.10
       Exporter 5.57
-      ExtUtils::MakeMaker 6.30
+      ExtUtils::MakeMaker 0
+      perl 5.008
   IPC-Signal-1.00
     pathname: R/RO/ROSCH/IPC-Signal-1.00.tar.gz
     provides:
@@ -623,28 +599,28 @@ DISTRIBUTIONS
       perl 5.006
       strict 0
       warnings 0
-  Importer-0.025
-    pathname: E/EX/EXODIST/Importer-0.025.tar.gz
+  Importer-0.026
+    pathname: E/EX/EXODIST/Importer-0.026.tar.gz
     provides:
-      Importer 0.025
+      Importer 0.026
     requirements:
       ExtUtils::MakeMaker 0
       perl 5.008001
-  JSON-MaybeXS-1.004000
-    pathname: H/HA/HAARG/JSON-MaybeXS-1.004000.tar.gz
+  JSON-MaybeXS-1.004008
+    pathname: E/ET/ETHER/JSON-MaybeXS-1.004008.tar.gz
     provides:
-      JSON::MaybeXS 1.004000
+      JSON::MaybeXS 1.004008
     requirements:
       Carp 0
-      Cpanel::JSON::XS 2.3310
+      Cpanel::JSON::XS 4.38
       ExtUtils::MakeMaker 0
       JSON::PP 2.27300
       Scalar::Util 0
       perl 5.006
-  LWP-MediaTypes-6.04
-    pathname: O/OA/OALDERS/LWP-MediaTypes-6.04.tar.gz
+  LWP-MediaTypes-6.05
+    pathname: O/OA/OALDERS/LWP-MediaTypes-6.05.tar.gz
     provides:
-      LWP::MediaTypes 6.04
+      LWP::MediaTypes 6.05
     requirements:
       Carp 0
       Exporter 0
@@ -653,19 +629,19 @@ DISTRIBUTIONS
       Scalar::Util 0
       perl 5.006002
       strict 0
-  List-MoreUtils-0.428
-    pathname: R/RE/REHSACK/List-MoreUtils-0.428.tar.gz
+  List-MoreUtils-0.430
+    pathname: R/RE/REHSACK/List-MoreUtils-0.430.tar.gz
     provides:
-      List::MoreUtils 0.428
-      List::MoreUtils::PP 0.428
+      List::MoreUtils 0.430
+      List::MoreUtils::PP 0.430
     requirements:
       Exporter::Tiny 0.038
       ExtUtils::MakeMaker 0
-      List::MoreUtils::XS 0.426
-  List-MoreUtils-XS-0.428
-    pathname: R/RE/REHSACK/List-MoreUtils-XS-0.428.tar.gz
+      List::MoreUtils::XS 0.430
+  List-MoreUtils-XS-0.430
+    pathname: R/RE/REHSACK/List-MoreUtils-XS-0.430.tar.gz
     provides:
-      List::MoreUtils::XS 0.428
+      List::MoreUtils::XS 0.430
     requirements:
       Carp 0
       ExtUtils::MakeMaker 0
@@ -676,92 +652,15 @@ DISTRIBUTIONS
       IPC::Cmd 0
       XSLoader 0.22
       base 0
-  Module-Build-0.4231
-    pathname: L/LE/LEONT/Module-Build-0.4231.tar.gz
+  MIME-Base32-1.303
+    pathname: R/RE/REHSACK/MIME-Base32-1.303.tar.gz
     provides:
-      Module::Build 0.4231
-      Module::Build::Base 0.4231
-      Module::Build::Compat 0.4231
-      Module::Build::Config 0.4231
-      Module::Build::Cookbook 0.4231
-      Module::Build::Dumper 0.4231
-      Module::Build::Notes 0.4231
-      Module::Build::PPMMaker 0.4231
-      Module::Build::Platform::Default 0.4231
-      Module::Build::Platform::MacOS 0.4231
-      Module::Build::Platform::Unix 0.4231
-      Module::Build::Platform::VMS 0.4231
-      Module::Build::Platform::VOS 0.4231
-      Module::Build::Platform::Windows 0.4231
-      Module::Build::Platform::aix 0.4231
-      Module::Build::Platform::cygwin 0.4231
-      Module::Build::Platform::darwin 0.4231
-      Module::Build::Platform::os2 0.4231
-      Module::Build::PodParser 0.4231
+      MIME::Base32 1.303
     requirements:
-      CPAN::Meta 2.142060
-      Cwd 0
-      Data::Dumper 0
-      ExtUtils::CBuilder 0.27
-      ExtUtils::Install 0
-      ExtUtils::Manifest 0
-      ExtUtils::Mkbootstrap 0
-      ExtUtils::ParseXS 2.21
-      File::Basename 0
-      File::Compare 0
-      File::Copy 0
-      File::Find 0
-      File::Path 0
-      File::Spec 0.82
-      Getopt::Long 0
-      Module::Metadata 1.000002
-      Perl::OSType 1
-      Pod::Man 2.17
-      TAP::Harness 3.29
-      Text::Abbrev 0
-      Text::ParseWords 0
-      perl 5.006001
-      version 0.87
-  Module-Build-Tiny-0.039
-    pathname: L/LE/LEONT/Module-Build-Tiny-0.039.tar.gz
-    provides:
-      Module::Build::Tiny 0.039
-    requirements:
-      CPAN::Meta 0
-      DynaLoader 0
-      Exporter 5.57
-      ExtUtils::CBuilder 0
-      ExtUtils::Config 0.003
-      ExtUtils::Helpers 0.020
-      ExtUtils::Install 0
-      ExtUtils::InstallPaths 0.002
-      ExtUtils::ParseXS 0
-      File::Basename 0
-      File::Find 0
-      File::Path 0
-      File::Spec::Functions 0
-      Getopt::Long 2.36
-      JSON::PP 2
-      Pod::Man 0
-      TAP::Harness::Env 0
-      perl 5.006
-      strict 0
-      warnings 0
-  Module-Build-XSUtil-0.19
-    pathname: H/HI/HIDEAKIO/Module-Build-XSUtil-0.19.tar.gz
-    provides:
-      Module::Build::XSUtil 0.19
-    requirements:
-      Devel::CheckCompiler 0
-      Devel::PPPort 0
       Exporter 0
-      ExtUtils::CBuilder 0
-      File::Basename 0
-      File::Path 0
-      Module::Build 0.4005
-      XSLoader 0
-      parent 0
+      ExtUtils::MakeMaker 0
       perl 5.008001
+      utf8 0
   Module-Implementation-0.09
     pathname: D/DR/DROLSKY/Module-Implementation-0.09.tar.gz
     provides:
@@ -773,12 +672,12 @@ DISTRIBUTIONS
       Try::Tiny 0
       strict 0
       warnings 0
-  Module-Pluggable-5.2
-    pathname: S/SI/SIMONW/Module-Pluggable-5.2.tar.gz
+  Module-Pluggable-6.4
+    pathname: S/SI/SIMONW/Module-Pluggable-6.4.tar.gz
     provides:
       Devel::InnerPackage 0.4
-      Module::Pluggable 5.2
-      Module::Pluggable::Object 5.2
+      Module::Pluggable 6.4
+      Module::Pluggable::Object 5.3
     requirements:
       Exporter 5.57
       ExtUtils::MakeMaker 0
@@ -786,8 +685,9 @@ DISTRIBUTIONS
       File::Find 0
       File::Spec 3.00
       File::Spec::Functions 0
+      Scalar::Util 0
       if 0
-      perl 5.00503
+      perl 5.006
       strict 0
   Module-Runtime-0.016
     pathname: Z/ZE/ZEFRAM/Module-Runtime-0.016.tar.gz
@@ -799,6 +699,33 @@ DISTRIBUTIONS
       perl 5.006
       strict 0
       warnings 0
+  Moo-2.005005
+    pathname: H/HA/HAARG/Moo-2.005005.tar.gz
+    provides:
+      Method::Generate::Accessor undef
+      Method::Generate::BuildAll undef
+      Method::Generate::Constructor undef
+      Method::Generate::DemolishAll undef
+      Moo 2.005005
+      Moo::HandleMoose undef
+      Moo::HandleMoose::FakeConstructor undef
+      Moo::HandleMoose::FakeMetaClass undef
+      Moo::HandleMoose::_TypeMap undef
+      Moo::Object undef
+      Moo::Role 2.005005
+      Moo::_Utils undef
+      Moo::sification undef
+      oo undef
+    requirements:
+      Carp 0
+      Class::Method::Modifiers 1.10
+      Exporter 0
+      ExtUtils::MakeMaker 0
+      Role::Tiny 2.002003
+      Scalar::Util 1.00
+      Sub::Defer 2.006006
+      Sub::Quote 2.006006
+      perl 5.006
   Mouse-v2.5.9
     pathname: S/SK/SKAJI/Mouse-v2.5.9.tar.gz
     provides:
@@ -837,29 +764,27 @@ DISTRIBUTIONS
       Scalar::Util 1.14
       XSLoader 0.02
       perl 5.008005
-  POSIX-strftime-Compiler-0.42
-    pathname: K/KA/KAZEBURO/POSIX-strftime-Compiler-0.42.tar.gz
+  POSIX-strftime-Compiler-0.46
+    pathname: K/KA/KAZEBURO/POSIX-strftime-Compiler-0.46.tar.gz
     provides:
-      POSIX::strftime::Compiler 0.42
+      POSIX::strftime::Compiler 0.46
     requirements:
       Carp 0
       Exporter 0
-      Module::Build 0.38
+      Module::Build::Tiny 0.035
       POSIX 0
       Time::Local 0
       perl 5.008001
-  Package-Stash-0.38
-    pathname: E/ET/ETHER/Package-Stash-0.38.tar.gz
+  Package-Stash-0.40
+    pathname: E/ET/ETHER/Package-Stash-0.40.tar.gz
     provides:
-      Package::Stash 0.38
-      Package::Stash::PP 0.38
+      Package::Stash 0.40
+      Package::Stash::PP 0.40
     requirements:
       B 0
       Carp 0
-      Config 0
       Dist::CheckConflicts 0.02
       ExtUtils::MakeMaker 0
-      File::Spec 0
       Getopt::Long 0
       Module::Implementation 0.06
       Package::Stash::XS 0.26
@@ -870,10 +795,10 @@ DISTRIBUTIONS
       perl 5.008001
       strict 0
       warnings 0
-  Package-Stash-XS-0.29
-    pathname: E/ET/ETHER/Package-Stash-XS-0.29.tar.gz
+  Package-Stash-XS-0.32
+    pathname: E/ET/ETHER/Package-Stash-XS-0.32.tar.gz
     provides:
-      Package::Stash::XS 0.29
+      Package::Stash::XS 0.32
     requirements:
       ExtUtils::MakeMaker 0
       XSLoader 0
@@ -896,17 +821,17 @@ DISTRIBUTIONS
       Test::Requires 0
       Test::SharedFork 0
       perl 5.008001
-  Params-Util-1.07
-    pathname: A/AD/ADAMK/Params-Util-1.07.tar.gz
+  Params-SomeUtil-1.12
+    pathname: P/PL/PLICEASE/Params-SomeUtil-1.12.tar.gz
     provides:
-      Params::Util 1.07
+      Params::SomeUtil 1.12
     requirements:
       ExtUtils::CBuilder 0.27
       ExtUtils::MakeMaker 6.52
       File::Spec 0.80
       Scalar::Util 1.18
-      Test::More 0.42
-      perl 5.00503
+      Test::More 0.87
+      perl 5.005030
   Path-Tiny-0.112
     pathname: D/DA/DAGOLDEN/Path-Tiny-0.112.tar.gz
     provides:
@@ -1038,6 +963,14 @@ DISTRIBUTIONS
       Proc::Wait3 0.05
     requirements:
       ExtUtils::MakeMaker 0
+  Role-Tiny-2.002005
+    pathname: H/HA/HAARG/Role-Tiny-2.002005.tar.gz
+    provides:
+      Role::Tiny 2.002005
+      Role::Tiny::With 2.002005
+    requirements:
+      Exporter 0
+      perl 5.006
   Scope-Guard-0.21
     pathname: C/CH/CHOCOLATE/Scope-Guard-0.21.tar.gz
     provides:
@@ -1046,10 +979,10 @@ DISTRIBUTIONS
       ExtUtils::MakeMaker 0
       Test::More 0
       perl 5.006001
-  Scope-Upper-0.32
-    pathname: V/VP/VPIT/Scope-Upper-0.32.tar.gz
+  Scope-Upper-0.35
+    pathname: V/VP/VPIT/Scope-Upper-0.35.tar.gz
     provides:
-      Scope::Upper 0.32
+      Scope::Upper 0.35
     requirements:
       Config 0
       Exporter 0
@@ -1067,16 +1000,17 @@ DISTRIBUTIONS
     requirements:
       Module::Build 0.4005
       perl 5.008
-  Signal-Mask-0.008
-    pathname: L/LE/LEONT/Signal-Mask-0.008.tar.gz
+  Signal-Mask-0.009
+    pathname: L/LE/LEONT/Signal-Mask-0.009.tar.gz
     provides:
-      Signal::Mask 0.008
-      Signal::Pending 0.008
+      Signal::Mask 0.009
+      Signal::Pending 0.009
     requirements:
       Carp 0
-      ExtUtils::MakeMaker 6.30
+      ExtUtils::MakeMaker 0
       IPC::Signal 0
       POSIX 0
+      perl 5.006
       strict 0
       warnings 0
   Sort-Naturally-1.03
@@ -1085,7 +1019,7 @@ DISTRIBUTIONS
       Sort::Naturally 1.03
     requirements:
       ExtUtils::MakeMaker 0
-      perl 5
+      perl 5.000
   Stream-Buffered-0.03
     pathname: D/DO/DOY/Stream-Buffered-0.03.tar.gz
     provides:
@@ -1119,17 +1053,53 @@ DISTRIBUTIONS
       ExtUtils::MakeMaker 0
       Importer 0.024
       perl 5.008001
-  Sub-Install-0.928
-    pathname: R/RJ/RJBS/Sub-Install-0.928.tar.gz
+  Sub-Install-0.929
+    pathname: R/RJ/RJBS/Sub-Install-0.929.tar.gz
     provides:
-      Sub::Install 0.928
+      Sub::Install 0.929
     requirements:
       B 0
       Carp 0
-      ExtUtils::MakeMaker 6.30
+      ExtUtils::MakeMaker 6.78
       Scalar::Util 0
+      perl 5.008000
       strict 0
       warnings 0
+  Sub-Meta-0.15
+    pathname: K/KF/KFLY/Sub-Meta-0.15.tar.gz
+    provides:
+      Sub::Meta 0.15
+      Sub::Meta::Creator 0.15
+      Sub::Meta::CreatorFunction undef
+      Sub::Meta::Finder::Default undef
+      Sub::Meta::Finder::FunctionParameters undef
+      Sub::Meta::Finder::SubWrapInType undef
+      Sub::Meta::Library 0.15
+      Sub::Meta::Param 0.15
+      Sub::Meta::Parameters 0.15
+      Sub::Meta::Returns 0.15
+      Sub::Meta::Test undef
+      Sub::Meta::Type undef
+      Sub::Meta::TypeSub undef
+      Types::Sub 0.15
+    requirements:
+      Carp 0
+      Class::Load 0
+      Module::Build::Tiny 0.035
+      Scalar::Util 0
+      Sub::Identify 0.14
+      Sub::Util 1.50
+      Type::Tiny 1.012000
+      perl 5.010001
+  Sub-Quote-2.006009
+    pathname: H/HA/HAARG/Sub-Quote-2.006009.tar.gz
+    provides:
+      Sub::Defer 2.006009
+      Sub::Quote 2.006009
+    requirements:
+      ExtUtils::MakeMaker 0
+      Scalar::Util 0
+      perl 5.006
   Sub-Retry-0.06
     pathname: T/TO/TOKUHIROM/Sub-Retry-0.06.tar.gz
     provides:
@@ -1143,82 +1113,6 @@ DISTRIBUTIONS
       Test::More 0.96
       parent 0
       perl 5.008001
-  Term-Table-0.015
-    pathname: E/EX/EXODIST/Term-Table-0.015.tar.gz
-    provides:
-      Term::Table 0.015
-      Term::Table::Cell 0.015
-      Term::Table::CellStack 0.015
-      Term::Table::HashBase 0.015
-      Term::Table::LineBreak 0.015
-      Term::Table::Spacer 0.015
-      Term::Table::Util 0.015
-    requirements:
-      Carp 0
-      ExtUtils::MakeMaker 0
-      Importer 0.024
-      List::Util 0
-      Scalar::Util 0
-      perl 5.008001
-  Test-Deep-1.128
-    pathname: R/RJ/RJBS/Test-Deep-1.128.tar.gz
-    provides:
-      Test::Deep 1.128
-      Test::Deep::All undef
-      Test::Deep::Any undef
-      Test::Deep::Array undef
-      Test::Deep::ArrayEach undef
-      Test::Deep::ArrayElementsOnly undef
-      Test::Deep::ArrayLength undef
-      Test::Deep::ArrayLengthOnly undef
-      Test::Deep::Blessed undef
-      Test::Deep::Boolean undef
-      Test::Deep::Cache undef
-      Test::Deep::Cache::Simple undef
-      Test::Deep::Class undef
-      Test::Deep::Cmp undef
-      Test::Deep::Code undef
-      Test::Deep::Hash undef
-      Test::Deep::HashEach undef
-      Test::Deep::HashElements undef
-      Test::Deep::HashKeys undef
-      Test::Deep::HashKeysOnly undef
-      Test::Deep::Ignore undef
-      Test::Deep::Isa undef
-      Test::Deep::ListMethods undef
-      Test::Deep::MM undef
-      Test::Deep::Methods undef
-      Test::Deep::NoTest undef
-      Test::Deep::None undef
-      Test::Deep::Number undef
-      Test::Deep::Obj undef
-      Test::Deep::Ref undef
-      Test::Deep::RefType undef
-      Test::Deep::Regexp undef
-      Test::Deep::RegexpMatches undef
-      Test::Deep::RegexpOnly undef
-      Test::Deep::RegexpRef undef
-      Test::Deep::RegexpRefOnly undef
-      Test::Deep::RegexpVersion undef
-      Test::Deep::ScalarRef undef
-      Test::Deep::ScalarRefOnly undef
-      Test::Deep::Set undef
-      Test::Deep::Shallow undef
-      Test::Deep::Stack undef
-      Test::Deep::String undef
-      Test::Deep::SubHash undef
-      Test::Deep::SubHashElements undef
-      Test::Deep::SubHashKeys undef
-      Test::Deep::SubHashKeysOnly undef
-      Test::Deep::SuperHash undef
-      Test::Deep::SuperHashElements undef
-      Test::Deep::SuperHashKeys undef
-      Test::Deep::SuperHashKeysOnly undef
-    requirements:
-      ExtUtils::MakeMaker 0
-      List::Util 1.09
-      Scalar::Util 1.09
-      Test::Builder 0
   Test-MockTime-0.17
     pathname: D/DD/DDICK/Test-MockTime-0.17.tar.gz
     provides:
@@ -1228,15 +1122,6 @@ DISTRIBUTIONS
       Test::More 0
       Time::Local 0
       Time::Piece 1.08
-  Test-Requires-0.10
-    pathname: T/TO/TOKUHIROM/Test-Requires-0.10.tar.gz
-    provides:
-      Test::Requires 0.10
-    requirements:
-      ExtUtils::MakeMaker 6.64
-      Test::Builder::Module 0
-      Test::More 0.47
-      perl 5.006
   Test-SharedFork-0.35
     pathname: E/EX/EXODIST/Test-SharedFork-0.35.tar.gz
     provides:
@@ -1251,84 +1136,6 @@ DISTRIBUTIONS
       Test::Builder::Module 0
       Test::More 0.88
       perl 5.008_001
-  Test-Simple-1.302171
-    pathname: E/EX/EXODIST/Test-Simple-1.302171.tar.gz
-    provides:
-      Test2 1.302171
-      Test2::API 1.302171
-      Test2::API::Breakage 1.302171
-      Test2::API::Context 1.302171
-      Test2::API::Instance 1.302171
-      Test2::API::Stack 1.302171
-      Test2::Event 1.302171
-      Test2::Event::Bail 1.302171
-      Test2::Event::Diag 1.302171
-      Test2::Event::Encoding 1.302171
-      Test2::Event::Exception 1.302171
-      Test2::Event::Fail 1.302171
-      Test2::Event::Generic 1.302171
-      Test2::Event::Note 1.302171
-      Test2::Event::Ok 1.302171
-      Test2::Event::Pass 1.302171
-      Test2::Event::Plan 1.302171
-      Test2::Event::Skip 1.302171
-      Test2::Event::Subtest 1.302171
-      Test2::Event::TAP::Version 1.302171
-      Test2::Event::V2 1.302171
-      Test2::Event::Waiting 1.302171
-      Test2::EventFacet 1.302171
-      Test2::EventFacet::About 1.302171
-      Test2::EventFacet::Amnesty 1.302171
-      Test2::EventFacet::Assert 1.302171
-      Test2::EventFacet::Control 1.302171
-      Test2::EventFacet::Error 1.302171
-      Test2::EventFacet::Hub 1.302171
-      Test2::EventFacet::Info 1.302171
-      Test2::EventFacet::Info::Table 1.302171
-      Test2::EventFacet::Meta 1.302171
-      Test2::EventFacet::Parent 1.302171
-      Test2::EventFacet::Plan 1.302171
-      Test2::EventFacet::Render 1.302171
-      Test2::EventFacet::Trace 1.302171
-      Test2::Formatter 1.302171
-      Test2::Formatter::TAP 1.302171
-      Test2::Hub 1.302171
-      Test2::Hub::Interceptor 1.302171
-      Test2::Hub::Interceptor::Terminator 1.302171
-      Test2::Hub::Subtest 1.302171
-      Test2::IPC 1.302171
-      Test2::IPC::Driver 1.302171
-      Test2::IPC::Driver::Files 1.302171
-      Test2::Tools::Tiny 1.302171
-      Test2::Util 1.302171
-      Test2::Util::ExternalMeta 1.302171
-      Test2::Util::Facets2Legacy 1.302171
-      Test2::Util::HashBase 1.302171
-      Test2::Util::Trace 1.302171
-      Test::Builder 1.302171
-      Test::Builder::Formatter 1.302171
-      Test::Builder::IO::Scalar 2.114
-      Test::Builder::Module 1.302171
-      Test::Builder::Tester 1.302171
-      Test::Builder::Tester::Color 1.302171
-      Test::Builder::Tester::Tie 1.302171
-      Test::Builder::TodoDiag 1.302171
-      Test::More 1.302171
-      Test::Simple 1.302171
-      Test::Tester 1.302171
-      Test::Tester::Capture 1.302171
-      Test::Tester::CaptureRunner 1.302171
-      Test::Tester::Delegate 1.302171
-      Test::use::ok 1.302171
-      ok 1.302171
-    requirements:
-      ExtUtils::MakeMaker 0
-      File::Spec 0
-      File::Temp 0
-      Scalar::Util 1.13
-      Storable 0
-      perl 5.006002
-      utf8 0
   Test-TCP-2.22
     pathname: M/MI/MIYAGAWA/Test-TCP-2.22.tar.gz
     provides:
@@ -1470,24 +1277,24 @@ DISTRIBUTIONS
       goto::file 0.005
       parent 0
       perl 5.008009
-  Test2-Plugin-MemUsage-0.002002
-    pathname: E/EX/EXODIST/Test2-Plugin-MemUsage-0.002002.tar.gz
+  Test2-Plugin-MemUsage-0.002006
+    pathname: E/EX/EXODIST/Test2-Plugin-MemUsage-0.002006.tar.gz
     provides:
-      Test2::Plugin::MemUsage 0.002002
+      Test2::Plugin::MemUsage 0.002006
     requirements:
       ExtUtils::MakeMaker 0
       Test2::API 1.302165
       Test2::Event::V2 1.302165
       perl 5.008009
-  Test2-Plugin-UUID-0.002001
-    pathname: E/EX/EXODIST/Test2-Plugin-UUID-0.002001.tar.gz
+  Test2-Plugin-UUID-0.003001
+    pathname: E/EX/EXODIST/Test2-Plugin-UUID-0.003001.tar.gz
     provides:
-      Test2::Plugin::UUID 0.002001
+      Test2::Plugin::UUID 0.003001
+      Test2::Util::UUID 0.003001
     requirements:
-      Data::UUID 1.148
       ExtUtils::MakeMaker 0
       Test2::API 1.302165
-      perl 5.008009
+      perl 5.010000
   Test2-Suite-0.000127
     pathname: E/EX/EXODIST/Test2-Suite-0.000127.tar.gz
     provides:
@@ -1632,55 +1439,58 @@ DISTRIBUTIONS
       Module::Build::Tiny 0.035
       Test2 1.302160
       Test2::Suite 0.000122
-  TimeDate-2.31
-    pathname: A/AT/ATOOMIC/TimeDate-2.31.tar.gz
+  TimeDate-2.36
+    pathname: A/AT/ATOOMIC/TimeDate-2.36.tar.gz
     provides:
-      Date::Format 2.24
-      Date::Format::Generic 2.24
-      Date::Language 1.10
-      Date::Language::Afar 0.99
-      Date::Language::Amharic 1.00
-      Date::Language::Austrian 1.01
-      Date::Language::Brazilian 1.01
-      Date::Language::Bulgarian 1.01
-      Date::Language::Chinese 1.00
-      Date::Language::Chinese_GB 1.01
-      Date::Language::Czech 1.01
-      Date::Language::Danish 1.01
-      Date::Language::Dutch 1.02
-      Date::Language::English 1.01
-      Date::Language::Finnish 1.01
-      Date::Language::French 1.04
-      Date::Language::Gedeo 0.99
-      Date::Language::German 1.02
-      Date::Language::Greek 1.00
-      Date::Language::Hungarian 1.01
-      Date::Language::Icelandic 1.01
-      Date::Language::Italian 1.01
-      Date::Language::Norwegian 1.01
-      Date::Language::Occitan 1.04
-      Date::Language::Oromo 0.99
-      Date::Language::Romanian 1.01
-      Date::Language::Russian 1.01
-      Date::Language::Russian_cp1251 1.01
-      Date::Language::Russian_koi8r 1.01
-      Date::Language::Sidama 0.99
-      Date::Language::Somali 0.99
-      Date::Language::Spanish 1.00
-      Date::Language::Swedish 1.01
-      Date::Language::Tigrinya 1.00
-      Date::Language::TigrinyaEritrean 1.00
-      Date::Language::TigrinyaEthiopian 1.00
-      Date::Language::Turkish 1.0
-      Date::Parse 2.31
-      Time::Zone 2.24
-      TimeDate 1.21
+      Date::Format 2.36
+      Date::Format::Generic 2.36
+      Date::Language 2.36
+      Date::Language::Afar 2.36
+      Date::Language::Amharic 2.36
+      Date::Language::Arabic 2.36
+      Date::Language::Austrian 2.36
+      Date::Language::Brazilian 2.36
+      Date::Language::Bulgarian 2.36
+      Date::Language::Chinese 2.36
+      Date::Language::Chinese_GB 2.36
+      Date::Language::Czech 2.36
+      Date::Language::Danish 2.36
+      Date::Language::Dutch 2.36
+      Date::Language::English 2.36
+      Date::Language::Finnish 2.36
+      Date::Language::French 2.36
+      Date::Language::Gedeo 2.36
+      Date::Language::German 2.36
+      Date::Language::Greek 2.36
+      Date::Language::Hungarian 2.36
+      Date::Language::Icelandic 2.36
+      Date::Language::Italian 2.36
+      Date::Language::Norwegian 2.36
+      Date::Language::Occitan 2.36
+      Date::Language::Oromo 2.36
+      Date::Language::Portuguese 2.36
+      Date::Language::Romanian 2.36
+      Date::Language::Russian 2.36
+      Date::Language::Russian_cp1251 2.36
+      Date::Language::Russian_koi8r 2.36
+      Date::Language::Sidama 2.36
+      Date::Language::Somali 2.36
+      Date::Language::Spanish 2.36
+      Date::Language::Swedish 2.36
+      Date::Language::Tigrinya 2.36
+      Date::Language::TigrinyaEritrean 2.36
+      Date::Language::TigrinyaEthiopian 2.36
+      Date::Language::Turkish 2.36
+      Date::Parse 2.36
+      Time::Zone 2.36
+      TimeDate 2.36
     requirements:
+      Carp 0
       ExtUtils::MakeMaker 0
-  Try-Tiny-0.30
-    pathname: E/ET/ETHER/Try-Tiny-0.30.tar.gz
+  Try-Tiny-0.32
+    pathname: E/ET/ETHER/Try-Tiny-0.32.tar.gz
     provides:
-      Try::Tiny 0.30
+      Try::Tiny 0.32
     requirements:
       Carp 0
       Exporter 5.57
@@ -1689,97 +1499,139 @@ DISTRIBUTIONS
       perl 5.006
       strict 0
       warnings 0
-  Type-Tiny-1.008001
-    pathname: T/TO/TOBYINK/Type-Tiny-1.008001.tar.gz
+  Type-Tiny-2.010001
+    pathname: T/TO/TOBYINK/Type-Tiny-2.010001.tar.gz
     provides:
-      Devel::TypeTiny::Perl56Compat 1.008001
-      Devel::TypeTiny::Perl58Compat 1.008001
-      Error::TypeTiny 1.008001
-      Error::TypeTiny::Assertion 1.008001
-      Error::TypeTiny::Compilation 1.008001
-      Error::TypeTiny::WrongNumberOfParameters 1.008001
-      Eval::TypeTiny 1.008001
-      Reply::Plugin::TypeTiny 1.008001
-      Test::TypeTiny 1.008001
-      Type::Coercion 1.008001
-      Type::Coercion::FromMoose 1.008001
-      Type::Coercion::Union 1.008001
-      Type::Library 1.008001
-      Type::Params 1.008001
-      Type::Parser 1.008001
-      Type::Registry 1.008001
-      Type::Tiny 1.008001
-      Type::Tiny::Class 1.008001
-      Type::Tiny::ConstrainedObject 1.008001
-      Type::Tiny::Duck 1.008001
-      Type::Tiny::Enum 1.008001
-      Type::Tiny::Intersection 1.008001
-      Type::Tiny::Role 1.008001
-      Type::Tiny::Union 1.008001
-      Type::Utils 1.008001
-      Types::Common::Numeric 1.008001
-      Types::Common::String 1.008001
-      Types::Standard 1.008001
-      Types::Standard::ArrayRef 1.008001
-      Types::Standard::CycleTuple 1.008001
-      Types::Standard::Dict 1.008001
-      Types::Standard::HashRef 1.008001
-      Types::Standard::Map 1.008001
-      Types::Standard::ScalarRef 1.008001
-      Types::Standard::StrMatch 1.008001
-      Types::Standard::Tied 1.008001
-      Types::Standard::Tuple 1.008001
-      Types::TypeTiny 1.008001
+      Devel::TypeTiny::Perl58Compat 2.010001
+      Error::TypeTiny 2.010001
+      Error::TypeTiny::Assertion 2.010001
+      Error::TypeTiny::Compilation 2.010001
+      Error::TypeTiny::WrongNumberOfParameters 2.010001
+      Eval::TypeTiny 2.010001
+      Eval::TypeTiny::CodeAccumulator 2.010001
+      Reply::Plugin::TypeTiny 2.010001
+      Test::TypeTiny 2.010001
+      Type::Coercion 2.010001
+      Type::Coercion::FromMoose 2.010001
+      Type::Coercion::Union 2.010001
+      Type::Library 2.010001
+      Type::Params 2.010001
+      Type::Params::Alternatives 2.010001
+      Type::Params::Parameter 2.010001
+      Type::Params::Signature 2.010001
+      Type::Parser 2.010001
+      Type::Parser::AstBuilder 2.010001
+      Type::Parser::Token 2.010001
+      Type::Parser::TokenStream 2.010001
+      Type::Registry 2.010001
+      Type::Tie 2.010001
+      Type::Tie::ARRAY 2.010001
+      Type::Tie::BASE 2.010001
+      Type::Tie::HASH 2.010001
+      Type::Tie::SCALAR 2.010001
+      Type::Tiny 2.010001
+      Type::Tiny::Bitfield 2.010001
+      Type::Tiny::Class 2.010001
+      Type::Tiny::ConstrainedObject 2.010001
+      Type::Tiny::Duck 2.010001
+      Type::Tiny::Enum 2.010001
+      Type::Tiny::Intersection 2.010001
+      Type::Tiny::Role 2.010001
+      Type::Tiny::Union 2.010001
+      Type::Utils 2.010001
+      Types::Common 2.010001
+      Types::Common::Numeric 2.010001
+      Types::Common::String 2.010001
+      Types::Standard 2.010001
+      Types::Standard::ArrayRef 2.010001
+      Types::Standard::CycleTuple 2.010001
+      Types::Standard::Dict 2.010001
+      Types::Standard::HashRef 2.010001
+      Types::Standard::Map 2.010001
+      Types::Standard::ScalarRef 2.010001
+      Types::Standard::StrMatch 2.010001
+      Types::Standard::Tied 2.010001
+      Types::Standard::Tuple 2.010001
+      Types::TypeTiny 2.010001
     requirements:
-      Exporter::Tiny 1.000000
+      Exporter::Tiny 1.006000
       ExtUtils::MakeMaker 6.17
-      perl 5.006001
-  URI-1.76
-    pathname: O/OA/OALDERS/URI-1.76.tar.gz
+      perl 5.008001
+  Types-TypedCodeRef-0.08
+    pathname: M/MP/MPOLIIU/Types-TypedCodeRef-0.08.tar.gz
     provides:
-      URI 1.76
-      URI::Escape 3.31
-      URI::Heuristic 4.20
-      URI::IRI 1.76
-      URI::QueryParam 1.76
-      URI::Split 1.76
-      URI::URL 5.04
-      URI::WithBase 2.20
-      URI::data 1.76
-      URI::file 4.21
-      URI::file::Base 1.76
-      URI::file::FAT 1.76
-      URI::file::Mac 1.76
-      URI::file::OS2 1.76
-      URI::file::QNX 1.76
-      URI::file::Unix 1.76
-      URI::file::Win32 1.76
-      URI::ftp 1.76
-      URI::gopher 1.76
-      URI::http 1.76
-      URI::https 1.76
-      URI::ldap 1.76
-      URI::ldapi 1.76
-      URI::ldaps 1.76
-      URI::mailto 1.76
-      URI::mms 1.76
-      URI::news 1.76
-      URI::nntp 1.76
-      URI::pop 1.76
-      URI::rlogin 1.76
-      URI::rsync 1.76
-      URI::rtsp 1.76
-      URI::rtspu 1.76
-      URI::sftp 1.76
-      URI::sip 1.76
-      URI::sips 1.76
-      URI::snews 1.76
-      URI::ssh 1.76
-      URI::telnet 1.76
-      URI::tn3270 1.76
-      URI::urn 1.76
-      URI::urn::isbn 1.76
-      URI::urn::oid 1.76
+      Types::TypedCodeRef 0.08
+      Types::TypedCodeRef::Factory undef
+    requirements:
+      Carp 0
+      Module::Build::Tiny 0.035
+      Moo 2.004004
+      Scalar::Util 0
+      Sub::Meta 0.09
+      Sub::WrapInType 0.05
+      Type::Tiny 1.010004
+      namespace::autoclean 0.29
+      perl 5.010001
+  URI-5.40
+    pathname: O/OA/OALDERS/URI-5.40.tar.gz
+    provides:
+      URI 5.40
+      URI::Escape 5.40
+      URI::Heuristic 5.40
+      URI::IRI 5.40
+      URI::QueryParam 5.40
+      URI::Split 5.40
+      URI::URL 5.40
+      URI::WithBase 5.40
+      URI::data 5.40
+      URI::file 5.40
+      URI::file::Base 5.40
+      URI::file::FAT 5.40
+      URI::file::Mac 5.40
+      URI::file::OS2 5.40
+      URI::file::QNX 5.40
+      URI::file::Unix 5.40
+      URI::file::Win32 5.40
+      URI::ftp 5.40
+      URI::ftpes 5.40
+      URI::ftps 5.40
+      URI::geo 5.40
+      URI::gopher 5.40
+      URI::http 5.40
+      URI::https 5.40
+      URI::icap 5.40
+      URI::icaps 5.40
+      URI::irc 5.40
+      URI::ircs 5.40
+      URI::ldap 5.40
+      URI::ldapi 5.40
+      URI::ldaps 5.40
+      URI::mailto 5.40
+      URI::mms 5.40
+      URI::news 5.40
+      URI::nntp 5.40
+      URI::nntps 5.40
+      URI::otpauth 5.40
+      URI::pop 5.40
+      URI::rlogin 5.40
+      URI::rsync 5.40
+      URI::rtsp 5.40
+      URI::rtspu 5.40
+      URI::scp 5.40
+      URI::sftp 5.40
+      URI::sip 5.40
+      URI::sips 5.40
+      URI::smb 5.40
+      URI::smtp 5.40
+      URI::snews 5.40
+      URI::ssh 5.40
+      URI::telnet 5.40
+      URI::tn3270 5.40
+      URI::urn 5.40
+      URI::urn::isbn 5.40
+      URI::urn::oid 5.40
+      URI::ws 5.40
+      URI::wss 5.40
     requirements:
       Carp 0
       Cwd 0
@@ -1787,9 +1639,11 @@ DISTRIBUTIONS
       Encode 0
       Exporter 5.57
       ExtUtils::MakeMaker 0
+      MIME::Base32 0
       MIME::Base64 2
       Net::Domain 0
       Scalar::Util 0
+      Unicode::Normalize 0
       constant 0
       integer 0
       overload 0
@@ -1798,10 +1652,10 @@ DISTRIBUTIONS
       strict 0
       utf8 0
       warnings 0
-  Variable-Magic-0.62
-    pathname: V/VP/VPIT/Variable-Magic-0.62.tar.gz
+  Variable-Magic-0.65
+    pathname: V/VP/VPIT/Variable-Magic-0.65.tar.gz
     provides:
-      Variable::Magic 0.62
+      Variable::Magic 0.65
     requirements:
       Carp 0
       Config 0
@@ -1892,15 +1746,15 @@ DISTRIBUTIONS
       perl 5.008001
       strict 0
       warnings 0
-  namespace-autoclean-0.29
-    pathname: E/ET/ETHER/namespace-autoclean-0.29.tar.gz
+  namespace-autoclean-0.31
+    pathname: E/ET/ETHER/namespace-autoclean-0.31.tar.gz
     provides:
-      namespace::autoclean 0.29
+      namespace::autoclean 0.31
     requirements:
+      B 0
       B::Hooks::EndOfScope 0.12
       ExtUtils::MakeMaker 0
       List::Util 0
-      Sub::Identify 0
       namespace::clean 0.20
       perl 5.006
       strict 0

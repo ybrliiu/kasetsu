@@ -19,8 +19,9 @@ requires 'Plack', '== 1.0047';
 requires 'CGI::Compile', '== 0.23';
 requires 'CGI::Emulate::PSGI', '== 0.23';
 requires 'Sub::Retry', '== 0.06';
-requires 'Type::Utils::Generics', git => 'git@github.com:ybrliiu/p5-Type-Utils-Generics.git';
 requires 'Types::TypedCodeRef';
+requires 'Sub::WrapInType', git => 'git@github.com:ybrliiu/p5-Sub-WrapInType.git';
+requires 'Type::Utils::Generics', git => 'git@github.com:ybrliiu/p5-Type-Utils-Generics.git';
 requires 'Cpanel::JSON::XS', '>= 4.30';
 
 on test => sub {
