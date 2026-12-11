@@ -4,6 +4,7 @@ use namespace::autoclean;
 
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
+use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 use Kasetsu::Infrastructure::Core::Logger qw( log_game log_game_summary );
 
@@ -12,19 +13,14 @@ use aliased 'Kasetsu::UseCase::Game::Updater::EventExecuter';
 
 use Time::Piece;
 use List::Util qw( max min );
-use Kasetsu::Infrastructure::Config::GlobalVars qw( load );
-use Sub::WrapInType qw( install_method );
-
-my $INDEX_INI = load('./script/ini_file/index.ini');
 
 sub update($class) {
 
   my $db = TextDatabase->database;
   my $game_date_file = $db->get_collection('game_date');
   my $game_date = $game_date_file->fetch_row();
-  my $update_time_per_turn = $INDEX_INI->{TIME_REMAKE};
 
-  return unless $game_date->month_end_at + $update_time_per_turn < time;
+  return unless $game_date->month_end_at + IndexIni->UPDATE_TIME_PER_TURN < time;
 
   my $time = localtime;
   if ( $game_date->month_end_at == 0 ) {
@@ -32,7 +28,7 @@ sub update($class) {
     log_game('ゲームプログラムを開始しました。', $time);
   }
   else {
-    $game_date->month_end_at( $time->epoch + $update_time_per_turn );
+    $game_date->month_end_at( $time->epoch + IndexIni->UPDATE_TIME_PER_TURN );
   }
 
   $game_date->month( $game_date->month + 1 );
@@ -42,12 +38,11 @@ sub update($class) {
   }
   $game_date_file->store_row($game_date);
 
-  my $is_player_update_log_available = $INDEX_INI->{ACT_LOG};
   my $game_ym = GameYM->new(
-    year_of_game_start => $INDEX_INI->{F_YEAR},
+    year_of_game_start => IndexIni->YEAR_OF_GAME_START,
     game_date_dto => $game_date,
   );
-  if ( $is_player_update_log_available ) {
+  if ( IndexIni->UPDATE_TIME_PER_TURN ) {
     $db->get_collection('player_update_logs')->append_row("===============[@{[ $game_ym->format() ]}]=================");
   }
 
@@ -101,7 +96,7 @@ install_method _flow_towns_farmer => ArrayRef[ InstanceOf[TownDTO] ], [] => sub 
   for my $town (@$towns) {
     if ($town->loyalty >= 50) {
       my $inflow_farmer = max( int(80 * ($town->loyalty - 50)), 500 );
-      my $farmer = min( $town->farmer + $inflow_farmer, $INDEX_INI->{NOU_MAX} );
+      my $farmer = min( $town->farmer + $inflow_farmer, IndexIni->MAX_FARMER );
       $town->farmer($farmer);
     }
     else {
