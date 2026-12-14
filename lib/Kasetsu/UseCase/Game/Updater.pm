@@ -6,7 +6,7 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
-use Kasetsu::Infrastructure::Core::Logger qw( log_game log_game_summary );
+use Kasetsu::Infrastructure::Core::Logger qw( log_game );
 
 use aliased 'Kasetsu::UseCase::Core::GameYM';
 use aliased 'Kasetsu::UseCase::Game::Updater::EventExecuter';
@@ -38,11 +38,11 @@ sub update($class) {
   }
   $game_date_file->store_row($game_date);
 
-  my $game_ym = GameYM->new(
-    year_of_game_start => IndexIni->YEAR_OF_GAME_START,
-    game_date_dto => $game_date,
-  );
   if ( IndexIni->UPDATE_TIME_PER_TURN ) {
+    my $game_ym = GameYM->new(
+      year_of_game_start => IndexIni->YEAR_OF_GAME_START,
+      game_date_dto => $game_date,
+    );
     $db->get_collection('player_update_logs')->append_row("===============[@{[ $game_ym->format() ]}]=================");
   }
 
@@ -63,10 +63,7 @@ sub update($class) {
     $towns_file->store_all_rows($towns);
   }
 
-  EventExecuter->execute(
-    game_ym => $game_ym,
-    time => $time,
-  );
+  EventExecuter->execute($game_date, $time);
 
 }
 
@@ -79,7 +76,7 @@ sub _increment_months_after_establish_of_countries($class) {
   $countries_file->store_all_rows($countries);
 }
 
-install_method _fluctuate_towns_price => ArrayRef[ InstanceOf[TownDTO] ], [], sub ($class, $towns) {
+install_method _fluctuate_towns_price => ArrayRef[ InstanceOf[TownDTO] ], Any, sub ($class, $towns) {
   for my $town (@$towns) {
     if ( int(rand(2)) == 0 ) {
       my $fluctuated_price = $town->price + int(rand(50)) / 100;
@@ -90,10 +87,9 @@ install_method _fluctuate_towns_price => ArrayRef[ InstanceOf[TownDTO] ], [], su
       $town->price( max(0.8, $fluctuated_price) );
     }
   }
-  ();
 };
 
-install_method _flow_towns_farmer => ArrayRef[ InstanceOf[TownDTO] ], [], sub ($class, $towns) {
+install_method _flow_towns_farmer => ArrayRef[ InstanceOf[TownDTO] ], Any, sub ($class, $towns) {
   for my $town (@$towns) {
     if ($town->loyalty >= 50) {
       my $inflow_farmer = max( int(80 * ($town->loyalty - 50)), 500 );
@@ -106,7 +102,6 @@ install_method _flow_towns_farmer => ArrayRef[ InstanceOf[TownDTO] ], [], sub ($
       $town->farmer($farmer);
     }
   }
-  ();
 };
 
 1;

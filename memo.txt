@@ -1,9 +1,9 @@
 # 進行中
 index.cgiのゲーム更新機能の移植中
-- Sub::WrapInType confessのときのスタックトレースから除外したい + 返り値の指定が空配列のときはチェックしないようにする
 - EvenetExecuter, Updater のテストを作成
 - 将来的に log file のViewとの分離も考えたい
 - UseCase層は基本インスタンス化しない
+- Sub::WrapInType confessのときのスタックトレースから除外したい
 
 # TODO
 - ロードマップを作成する
