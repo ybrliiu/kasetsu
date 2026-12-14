@@ -1,4 +1,4 @@
-package Kasetsu::Infrastructure::Core::Logger;
+package Kasetsu::UseCase::Core::Logger;
 use Kasetsu::Base;
 use Exporter 'import';
 

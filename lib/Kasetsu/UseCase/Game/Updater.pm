@@ -12,7 +12,7 @@ use aliased 'Kasetsu::UseCase::Core::GameYM';
 use aliased 'Kasetsu::UseCase::Game::Updater::EventExecuter';
 
 use List::Util qw( max min );
-use Kasetsu::Infrastructure::Core::Logger qw( log_game );
+use Kasetsu::UseCase::Core::Logger qw( log_game );
 
 install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
   my $db = TextDatabase->database;

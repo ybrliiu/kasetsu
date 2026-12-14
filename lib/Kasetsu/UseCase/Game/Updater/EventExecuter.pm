@@ -10,7 +10,7 @@ use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDat
 use aliased 'Kasetsu::UseCase::Core::GameYM';
 
 use List::Util qw( min );
-use Kasetsu::Infrastructure::Core::Logger qw( log_game log_game_summary );
+use Kasetsu::UseCase::Core::Logger qw( log_game log_game_summary );
 
 use constant OCCURRENCE_RATE => 1 / 40;
 
