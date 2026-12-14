@@ -1,8 +1,10 @@
 # 進行中
 index.cgiのゲーム更新機能の移植中
-- EvenetExecuter, Updater のテストを作成
+- プレイヤーデータ更新処理とコマンド実装
 - 将来的に log file のViewとの分離も考えたい
-- UseCase層は基本インスタンス化しない
+- UseCase層の規約
+  - 基本インスタンス化しない
+  - オブジェクト指向で処理を書きたいところだけインスタンス化
 - Sub::WrapInType confessのときのスタックトレースから除外したい
 
 # TODO
