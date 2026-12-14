@@ -6,11 +6,11 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
-use Kasetsu::Infrastructure::Core::Logger qw( log_game log_game_summary );
 
 use aliased 'Kasetsu::UseCase::Core::GameYM';
 
 use List::Util qw( min );
+use Kasetsu::Infrastructure::Core::Logger qw( log_game log_game_summary );
 
 use constant OCCURRENCE_RATE => 1 / 40;
 

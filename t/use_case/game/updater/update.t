@@ -1,0 +1,119 @@
+use Kasetsu::Base;
+use Test2::V0;
+
+use aliased 'Test::Kasetsu::TextDatabase::DatabaseBuilder';
+use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
+use aliased 'Kasetsu::Infrastructure::TextDatabase';
+use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
+use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
+
+use aliased 'Kasetsu::UseCase::Game::Updater';
+use aliased 'Kasetsu::UseCase::Game::Updater::EventExecuter';
+use Time::Piece;
+
+my ($db, $_temp_files) =
+  DatabaseBuilder->build([qw( towns game_date player_update_logs game_log game_summary_log )]);
+my $towns_file = $db->get_collection('towns');
+my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] );
+
+my $updater_mock = mock Updater, => (
+  track => 1,
+  override => [
+    _increment_months_after_establish_of_countries => sub {},
+    _fluctuate_towns_price => sub {},
+    _flow_towns_farmer => sub {},
+  ],
+);
+my $_event_executer_mock = mock EventExecuter, => ( override => [ execute => sub {} ] );
+
+my $game_date_file = $db->get_collection('game_date');
+my $unix_time = 1767500000;
+my $time = Time::Piece->new($unix_time);
+
+subtest 'ゲームの更新時刻を迎えていない場合は何もしない' => sub {
+  $game_date_file->store_row(DTOFactory->create(game_date => +{
+    elapsed_year => 2,
+    month => 3,
+    month_end_at => $unix_time,
+  }));
+
+  Updater->update($time);
+
+  my $game_date = $game_date_file->fetch_row();
+  is $game_date->month, 3, '更新処理は進まないので月もそのまま';
+
+  $game_date_file->remove();
+};
+
+subtest 'ゲームの更新時刻を迎えている場合' => sub {
+  $game_date_file->store_row(DTOFactory->create(game_date => +{
+    elapsed_year => 1,
+    month => 2,
+    month_end_at => $unix_time,
+  }));
+
+  Updater->update($time + IndexIni->UPDATE_TIME_PER_TURN + 1);
+
+  my $game_date = $game_date_file->fetch_row();
+  is $game_date->month, 3, '月が進む';
+  is $game_date->month_end_at, $unix_time + IndexIni->UPDATE_TIME_PER_TURN, '更新時刻が進む';
+
+  $game_date_file->remove();
+};
+
+subtest 'ゲーム開始直後の場合' => sub {
+  $game_date_file->store_row(DTOFactory->create(game_date => +{
+    elapsed_year => 0,
+    month => 0,
+    month_end_at => 0,
+  }));
+
+  Updater->update($time);
+
+  my $game_date = $game_date_file->fetch_row();
+  is $game_date, object {
+    call elapsed_year => 0;
+    call month => 1;
+    call month_end_at => $unix_time;
+  };
+
+  my $game_log_file = $db->get_collection('game_log');
+  like(
+    $game_log_file->fetch_all_rows()->[-1]->line,
+    qr/ゲームプログラムを開始しました。\(\d{2}日\d{2}時\d{2}分\d{2}秒\)/
+  );
+  like(
+    $game_log_file->fetch_all_rows()->[0]->line,
+    qr/各武将に給与が支払われました。/,
+    '1月の更新なので給与が支払われる',
+  );
+
+  is $updater_mock->sub_tracking->{_fluctuate_towns_price}->@*, 1, '1月の更新なので町の相場変動処理が行われる';
+
+  $game_date_file->remove();
+};
+
+subtest 'プレイヤー更新ログが有効な場合' => sub {
+  $game_date_file->store_row(DTOFactory->create(game_date => +{
+    elapsed_year => 1,
+    month => 2,
+    month_end_at => $unix_time,
+  }));
+  my $_index_ini_mock = mock IndexIni, => (override => [ IS_PLAYER_UPDATE_LOG_AVAILABLE => sub { 1 } ]);
+
+  Updater->update($time + IndexIni->UPDATE_TIME_PER_TURN + 1);
+
+  my $game_date = $game_date_file->fetch_row();
+  is $game_date->month, 3, '月が進む';
+
+  my $player_update_logs_file = $db->get_collection('player_update_logs');
+  like(
+    $player_update_logs_file->fetch_all_rows()->[0]->line,
+    qr/^===============\[\d+年03月\]=================$/,
+    '更新ログが残る'
+  );
+
+  $game_date_file->remove();
+};
+
+done_testing;

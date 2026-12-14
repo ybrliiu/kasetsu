@@ -6,29 +6,27 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
-use Kasetsu::Infrastructure::Core::Logger qw( log_game );
+use constant PlayerUpdateLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerUpdateLog';
 
 use aliased 'Kasetsu::UseCase::Core::GameYM';
 use aliased 'Kasetsu::UseCase::Game::Updater::EventExecuter';
 
-use Time::Piece;
 use List::Util qw( max min );
+use Kasetsu::Infrastructure::Core::Logger qw( log_game );
 
-sub update($class) {
-
+install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
   my $db = TextDatabase->database;
   my $game_date_file = $db->get_collection('game_date');
   my $game_date = $game_date_file->fetch_row();
 
-  return unless $game_date->month_end_at + IndexIni->UPDATE_TIME_PER_TURN < time;
+  return unless $game_date->month_end_at + IndexIni->UPDATE_TIME_PER_TURN < $time->epoch;
 
-  my $time = localtime;
   if ( $game_date->month_end_at == 0 ) {
     $game_date->month_end_at( $time->epoch );
     log_game('ゲームプログラムを開始しました。', $time);
   }
   else {
-    $game_date->month_end_at( $time->epoch + IndexIni->UPDATE_TIME_PER_TURN );
+    $game_date->month_end_at( $game_date->month_end_at + IndexIni->UPDATE_TIME_PER_TURN );
   }
 
   $game_date->month( $game_date->month + 1 );
@@ -38,12 +36,14 @@ sub update($class) {
   }
   $game_date_file->store_row($game_date);
 
-  if ( IndexIni->UPDATE_TIME_PER_TURN ) {
+  if ( IndexIni->IS_PLAYER_UPDATE_LOG_AVAILABLE ) {
     my $game_ym = GameYM->new(
       year_of_game_start => IndexIni->YEAR_OF_GAME_START,
       game_date_dto => $game_date,
     );
-    $db->get_collection('player_update_logs')->append_row("===============[@{[ $game_ym->format() ]}]=================");
+    my $player_update_log =
+      PlayerUpdateLogDTO->new(line => "===============[@{[ $game_ym->format() ]}]=================");
+    $db->get_collection('player_update_logs')->append_row($player_update_log);
   }
 
   $class->_increment_months_after_establish_of_countries();
@@ -65,7 +65,7 @@ sub update($class) {
 
   EventExecuter->execute($game_date, $time);
 
-}
+};
 
 sub _increment_months_after_establish_of_countries($class) {
   my $countries_file = TextDatabase->database->get_collection('countries');

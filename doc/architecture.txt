@@ -32,6 +32,12 @@ View と UseCase の間のやりとりをする層。
 Kasetsu::Controller::${Actor} - コントローラのロジック(HTTPリクエストを受け取りそれに基づいてServiceからデータを取得しそれをViewに加工する層), 基本CGIファイルにベタ書きだけどページ間で共有したいものなどあれば・・・
 ```
 
+(考え中)
+要は外の世界と中の世界をつなぐ層なので, CLI, Cron で呼び出したい場合もここに置くべきか
+Kasetsu::Controller::Web::
+Kasetsu::Controller::CLI::
+Kasetsu::Controller::Cron::
+等?
 
 ### UseCase
 各ユースケースの実装がある。
