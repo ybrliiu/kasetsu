@@ -2,7 +2,9 @@
 use Kasetsu::Base;
 use Test2::V0;
 
-use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
+# DTO クラスは TextDatabase の読み込み時に生成されるため明示的に読み込む
+use Kasetsu::Infrastructure::TextDatabase;
+use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
 
@@ -16,7 +18,7 @@ my $_mock = mock SalaryReceiver, => (
 );
 
 my sub create_player ($contribution) {
-  DTOFactory->create(players => +{ contribution => $contribution, money => 500, rice => 700 });
+  PlayerDTO->new(contribution => $contribution, money => 500, rice => 700);
 }
 
 subtest '国の収入を貢献値の割合で分配し, 貢献値 * 1.3 を加えた額を金として受け取る' => sub {

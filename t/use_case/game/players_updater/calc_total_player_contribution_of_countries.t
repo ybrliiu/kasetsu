@@ -2,12 +2,14 @@
 use Kasetsu::Base;
 use Test2::V0;
 
-use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
+# DTO クラスは TextDatabase の読み込み時に生成されるため明示的に読み込む
+use Kasetsu::Infrastructure::TextDatabase;
+use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater';
 
 my sub create_player ($country_id, $contribution) {
-  DTOFactory->create(players => +{ country_id => $country_id, contribution => $contribution });
+  PlayerDTO->new(country_id => $country_id, contribution => $contribution);
 }
 
 subtest '国ごとに貢献値を合計する' => sub {

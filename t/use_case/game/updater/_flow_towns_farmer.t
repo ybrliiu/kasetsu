@@ -2,6 +2,8 @@ use Kasetsu::Base;
 use Test2::V0;
 
 use aliased 'Kasetsu::UseCase::Game::Updater';
+# DTO クラスは TextDatabase の読み込み時に生成されるため明示的に読み込む
+use Kasetsu::Infrastructure::TextDatabase;
 use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 
 my @towns = (

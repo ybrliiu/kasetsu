@@ -2,7 +2,9 @@
 use Kasetsu::Base;
 use Test2::V0;
 
-use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
+# DTO クラスは TextDatabase の読み込み時に生成されるため明示的に読み込む
+use Kasetsu::Infrastructure::TextDatabase;
+use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
@@ -11,7 +13,7 @@ my $points_to_next_rank = IndexIni->POINTS_TO_NEXT_RANK;
 my $max_rank_num = IndexIni->RANKS->$#*;
 
 my sub max_salary_of ($rank_points) {
-  SalaryReceiver->_calc_max_salary(DTOFactory->create(players => +{ rank_points => $rank_points }));
+  SalaryReceiver->_calc_max_salary(PlayerDTO->new(rank_points => $rank_points));
 }
 
 is max_salary_of(0), 1000, '最低階級は1000';
