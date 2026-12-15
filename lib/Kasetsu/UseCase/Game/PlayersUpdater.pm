@@ -9,13 +9,13 @@ use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::Inde
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
+use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
 
 use Time::Piece;
 use File::Spec;
 use Kasetsu::Home qw( detect_home_dir );
-use Kasetsu::UseCase::Core::Logger qw( log_player );
 
 install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
 
@@ -46,30 +46,23 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
     });
     for my $player_and_file (@$command_executable_players_and_files) {
       my ($player, $player_file) = @$player_and_file;
+      my $player_logger = PlayerLogger->new(
+        player    => $player,
+        game_date => $game_date,
+        time      => $time
+      );
 
       if ($game_date->month == 1) {
         my $salary =
           SalaryReceiver->receive_salary_in_money($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
-
-        RankUpService->try_rank_up(
-          player => $player,
-          game_date => $game_date,
-          time => $time
-        );
-
-        log_player($player, $game_date->month . '月:税金で<font color=red>' . $salary . '</font>の金を徴収しました。', $time);
+        RankUpService->try_rank_up($player, $player_logger);
+        $player_logger->log_with_month('税金で<font color=red>' . $salary . '</font>の金を徴収しました。');
       }
       elsif ($game_date->month == 7) {
         my $salary =
           SalaryReceiver->receive_salary_in_rice($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
-
-        RankUpService->try_rank_up(
-          player => $player,
-          game_date => $game_date,
-          time => $time
-        );
-
-        log_player($player, $game_date->month . '月:収穫で<font color=red>' . $salary . '</font>の食料を収穫しました。', $time);
+        RankUpService->try_rank_up($player, $player_logger);
+        $player_logger->log_with_month('収穫で<font color=red>' . $salary . '</font>の米を徴収しました。');
       }
 
       # 次回のコマンド実行時刻に更新

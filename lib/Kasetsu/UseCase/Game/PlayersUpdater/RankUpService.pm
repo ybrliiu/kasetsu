@@ -6,19 +6,13 @@ use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::Inde
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
+use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank';
 
 use Time::Piece;
-use Kasetsu::UseCase::Core::Logger qw( log_player );
 use Types::Common::Numeric qw( PositiveOrZeroInt );
 
-install_method try_rank_up => +{
-  player    => InstanceOf[PlayerDTO],
-  game_date => InstanceOf[GameDateDTO],
-  time      => InstanceOf['Time::Piece'],
-}, Any, sub ($class, $args) {
-  my ($player, $game_date, $time) = @$args{qw( player game_date time )};
-
+install_method try_rank_up => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], Any, sub ($class, $player, $player_logger) {
   my $earned_contribution_since_rank_up =
     $player->rank_points % IndexIni->POINTS_TO_NEXT_RANK + $player->contribution;
   $player->rank_points( $player->rank_points + $player->contribution );
@@ -31,8 +25,8 @@ install_method try_rank_up => +{
       ranks => IndexIni->RANKS,
       points_to_next_rank => IndexIni->POINTS_TO_NEXT_RANK,
     );
-    log_player($player, $game_date->month . "月:【<font color=red>昇格</font>】${growth_ability_name}が1上がりました！", $time);
-    log_player($player, $game_date->month . '月:【<font color=red>昇格</font>】' . $player_with_rank->rank . 'になった！給与の最大支給額が<font color=red>' . $player_with_rank->calc_max_salary() . '</font>になった！', $time);
+    $player_logger->log_with_month("【<font color=red>昇格</font>】${growth_ability_name}が1上がりました！");
+    $player_logger->log_with_month('【<font color=red>昇格</font>】' . $player_with_rank->rank . 'になった！給与の最大支給額が<font color=red>' . $player_with_rank->calc_max_salary() . '</font>になった！');
   }
 };
 
