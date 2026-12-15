@@ -1,3 +1,18 @@
+# ロードマップ
+1. 更新処理系の移植
+- Game::Updater - index.cgi 
+- Game::PlayerUpdater - check_com.cgi
+- Game::CommandExecutor - check_com.cgi
+2. ユーザ登録部分の実装(Register)
+3. status.cgi(Player)
+4. ログイン中各ページの実装(Player)
+5. ログインしていないときの各ページの実装(Visitor)
+6. 管理者ページの実装(Admin)
+7. ゲームを記録するための機能実装(史記相当, History)
+8. デバッグ機能の実装(Debug)
+9. cgiベタ書きからテンプレートへ移行
+10. 設定類をすべて移行
+
 # 進行中
 index.cgiのゲーム更新機能の移植中
 - プレイヤーデータ更新処理とコマンド実装
@@ -28,3 +43,9 @@ index.cgiのゲーム更新機能の移植中
 - カバレッジ計測
 - github関連の通知来るようにしたい
 
+# 伝説部分ロードマップ
+- 仕様的に変わらないが設定違う箇所を揃える
+- 陣形
+- スキル実装
+- 特殊技能実装
+- 司令部
