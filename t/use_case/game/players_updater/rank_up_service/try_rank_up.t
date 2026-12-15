@@ -8,6 +8,7 @@ use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 
+use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
 use Time::Piece;
 
@@ -39,11 +40,12 @@ my sub create_player (%params) {
 }
 
 my sub try_rank_up ($player, $month = 1) {
-  RankUpService->try_rank_up(
-    player => $player,
+  my $player_logger = PlayerLogger->new(
+    player    => $player,
     game_date => GameDateDTO->new(month => $month),
-    time => $time,
+    time      => $time,
   );
+  RankUpService->try_rank_up($player, $player_logger);
 }
 
 # 新しいログが先頭

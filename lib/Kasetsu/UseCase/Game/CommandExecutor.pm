@@ -20,7 +20,6 @@ install_method execute => +{
 
 __END__
 
-log_player は UseCase::Game::PlayerLogger に移動 has player, game_date, time で log メソッドでログる PlayerLogger->log($msg)
 PerlData で command のモデルを作成 [ +{ requires_country, money_cost, rice_cost, name_ja, category, requires_input, requires_condition }, ... ]
  command category のモデルも作成?
 

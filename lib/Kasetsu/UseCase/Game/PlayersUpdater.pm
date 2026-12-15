@@ -62,7 +62,7 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
         my $salary =
           SalaryReceiver->receive_salary_in_rice($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
         RankUpService->try_rank_up($player, $player_logger);
-        $player_logger->log_with_month('収穫で<font color=red>' . $salary . '</font>の米を徴収しました。');
+        $player_logger->log_with_month('収穫で<font color=red>' . $salary . '</font>の食料を収穫しました。');
       }
 
       # 次回のコマンド実行時刻に更新

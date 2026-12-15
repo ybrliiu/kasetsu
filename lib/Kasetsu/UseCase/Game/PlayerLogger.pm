@@ -3,6 +3,7 @@ use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 
+use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::LogFile';
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
@@ -47,11 +48,7 @@ install_method log => Str, Any, sub ($self, $message) {
 };
 
 install_method log_with_month => Str, Any, sub ($self, $message) {
-  my $line =
-    $self->game_date->month
-    . "月：${message}(@{[ decode_utf8( $self->time->strftime('%d日%H時%M分%S秒') ) ]})";
-  my $log_dto = PlayerLogDTO->new(line => $line);
-  $self->_log_file->append_row($log_dto);
+  $self->log($self->game_date->month . "月:${message}");
 };
 
 1;

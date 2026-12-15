@@ -3,13 +3,11 @@ use Kasetsu::Base;
 use namespace::autoclean;
 
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
-use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
 use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank';
 
-use Time::Piece;
 use Types::Common::Numeric qw( PositiveOrZeroInt );
 
 install_method try_rank_up => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], Any, sub ($class, $player, $player_logger) {
@@ -21,8 +19,8 @@ install_method try_rank_up => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] 
   if ( $earned_contribution_since_rank_up >= IndexIni->POINTS_TO_NEXT_RANK ) {
     my $growth_ability_name = $class->_ability_grow_with_rank_up($player);
     my $player_with_rank = PlayerWithRank->new(
-      player => $player,
-      ranks => IndexIni->RANKS,
+      player              => $player,
+      ranks               => IndexIni->RANKS,
       points_to_next_rank => IndexIni->POINTS_TO_NEXT_RANK,
     );
     $player_logger->log_with_month("【<font color=red>昇格</font>】${growth_ability_name}が1上がりました！");

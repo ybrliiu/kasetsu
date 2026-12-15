@@ -5,8 +5,6 @@ use Exporter 'import';
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use constant GameLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameLog';
 use constant GameSummaryLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameSummaryLog';
-use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
-use constant PlayerLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerLog';
 
 use Encode qw( decode_utf8 );
 

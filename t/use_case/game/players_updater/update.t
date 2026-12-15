@@ -11,7 +11,6 @@ use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::Inde
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
-use Kasetsu::UseCase::Core::Logger;
 use Time::Piece;
 use File::Temp;
 use File::Spec;
@@ -47,8 +46,8 @@ my $salary_receiver_mock = mock SalaryReceiver, => (
 my $rank_up_service_mock = mock RankUpService, => (
   track => 1,
   override => [
-    try_rank_up => sub ($class, %args) {
-      Kasetsu::UseCase::Core::Logger::log_player($args{player}, '昇格', $args{time});
+    try_rank_up => sub ($class, $player, $player_logger) {
+      $player_logger->log('昇格');
     },
   ],
 );
@@ -109,7 +108,7 @@ my sub salary_calls ($method_name) {
 my sub rank_up_player_ids () {
   [
     sort
-    map { my (undef, %args) = $_->{args}->@*; $args{player}->id }
+    map { $_->{args}[1]->id }
     ( $rank_up_service_mock->sub_tracking->{try_rank_up} // [] )->@*
   ];
 }
