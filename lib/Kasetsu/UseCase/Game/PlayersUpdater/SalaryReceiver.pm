@@ -18,7 +18,11 @@ sub ($class, $player, $total_player_contribution_of_country) {
     ( $country_income * $player->contribution / $total_player_contribution_of_country )
     + ( $player->contribution * 1.3 )
   );
-  my $max_salary = $class->_calc_max_salary($player);
+  my $max_salary = PlayerWithRank->new(
+    player => $player,
+    ranks => IndexIni->RANKS,
+    points_to_next_rank => IndexIni->POINTS_TO_NEXT_RANK,
+  )->calc_max_salary();
   $player->money( $player->money + min( $salary, $max_salary ) );
 };
 
@@ -29,15 +33,6 @@ install_method _calc_country_money_income => InstanceOf[PlayerDTO], Int, sub ($c
     grep { $_->country_id == $player->country_id } @$towns;
 };
 
-install_method _calc_max_salary => InstanceOf[PlayerDTO], Int, sub ($class, $player) {
-  my $player_with_rank = PlayerWithRank->new(
-    player => $player,
-    ranks => IndexIni->RANKS,
-    points_to_next_rank => IndexIni->POINTS_TO_NEXT_RANK,
-  );
-  1000 + $player_with_rank->rank_num() * 150;
-};
-
 install_method receive_salary_in_rice => [ InstanceOf[PlayerDTO], PositiveInt ], Any,
 sub ($class, $player, $total_player_contribution_of_country) {
   my $country_income = $class->_calc_country_rice_income($player);
@@ -45,7 +40,11 @@ sub ($class, $player, $total_player_contribution_of_country) {
     ( $country_income * $player->contribution / $total_player_contribution_of_country )
     + ( $player->contribution * 1.3 )
   );
-  my $max_salary = $class->_calc_max_salary($player);
+  my $max_salary = PlayerWithRank->new(
+    player => $player,
+    ranks => IndexIni->RANKS,
+    points_to_next_rank => IndexIni->POINTS_TO_NEXT_RANK,
+  )->calc_max_salary();
   $player->rice( $player->rice + min( $salary, $max_salary ) );
 };
 

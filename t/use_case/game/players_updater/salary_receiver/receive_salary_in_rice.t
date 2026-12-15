@@ -7,14 +7,17 @@ use Kasetsu::Infrastructure::TextDatabase;
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
+use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank';
 
 my $country_income = 0;
 my $max_salary = 99999;
 my $_mock = mock SalaryReceiver, => (
   override => [
     _calc_country_rice_income => sub { $country_income },
-    _calc_max_salary => sub { $max_salary },
   ],
+);
+my $_player_with_rank_mock = mock PlayerWithRank, => (
+  override => [ calc_max_salary => sub { $max_salary } ],
 );
 
 my sub create_player ($contribution) {

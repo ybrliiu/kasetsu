@@ -14,6 +14,10 @@ has player => (
 
 with 'Kasetsu::UseCase::Core::Player::Rank';
 
+install_method calc_max_salary => [], Int, sub ($self) {
+  1000 + $self->rank_num() * 150;
+};
+
 __PACKAGE__->meta->make_immutable;
 
 1;
