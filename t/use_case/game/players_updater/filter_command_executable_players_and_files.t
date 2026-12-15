@@ -1,0 +1,57 @@
+# このテストは AI (Claude Code) によって生成されました
+use Kasetsu::Base;
+use Test2::V0;
+
+use aliased 'Test::Kasetsu::TextDatabase::DatabaseBuilder';
+use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
+use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
+
+use aliased 'Kasetsu::UseCase::Game::PlayersUpdater';
+use Time::Piece;
+
+my ($db, $_temp_files) = DatabaseBuilder->build([qw( players )]);
+my $players_dir = $db->get_collection('players');
+
+my $update_time = IndexIni->UPDATE_TIME_PER_TURN;
+my $month_end_at = 1767500000;
+my $now = $month_end_at + 10 * $update_time;
+my $game_date = DTOFactory->create(game_date => +{ month => 3, month_end_at => $month_end_at });
+
+my sub create_player_and_file ($id, $command_execute_at) {
+  [
+    DTOFactory->create(players => +{ id => $id, command_execute_at => $command_execute_at }),
+    $players_dir->file_of_id($id),
+  ];
+}
+
+my sub filter ($players_and_files, $time) {
+  my $result = PlayersUpdater->filter_command_executable_players_and_files({
+    players_and_files => $players_and_files,
+    time => $time,
+    game_date => $game_date,
+  });
+  [ map { $_->[0]->id } @$result ];
+}
+
+subtest '月の更新時刻より前かつ, 1ターン分の時間が経過しているプレイヤーが対象' => sub {
+  my @players_and_files = (
+    create_player_and_file(a => $month_end_at - 1),
+    create_player_and_file(b => $month_end_at),
+    create_player_and_file(c => $month_end_at + 1),
+  );
+
+  is filter(\@players_and_files, Time::Piece->new($now)), [qw( a )], '月の更新時刻以降のプレイヤーは除外';
+};
+
+subtest '1ターン分の時間が経過していないプレイヤーは除外' => sub {
+  my $time = $month_end_at - 100;
+  my @players_and_files = (
+    create_player_and_file(a => $time - $update_time - 1),
+    create_player_and_file(b => $time - $update_time),
+    create_player_and_file(c => $time - $update_time + 1),
+  );
+
+  is filter(\@players_and_files, Time::Piece->new($time)), [qw( a )], 'ちょうど1ターン分の場合も除外';
+};
+
+done_testing;
