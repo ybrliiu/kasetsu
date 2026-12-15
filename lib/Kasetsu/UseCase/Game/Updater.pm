@@ -9,7 +9,7 @@ use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 use constant PlayerUpdateLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerUpdateLog';
 
 use aliased 'Kasetsu::UseCase::Core::GameYM';
-use aliased 'Kasetsu::UseCase::Game::Updater::EventExecuter';
+use aliased 'Kasetsu::UseCase::Game::Updater::EventExecutor';
 
 use List::Util qw( max min );
 use Kasetsu::UseCase::Core::Logger qw( log_game );
@@ -63,7 +63,7 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
     $towns_file->store_all_rows($towns);
   }
 
-  EventExecuter->execute($game_date, $time);
+  EventExecutor->execute($game_date, $time);
 
 };
 

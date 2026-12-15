@@ -8,7 +8,7 @@ use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::Inde
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 
 use aliased 'Kasetsu::UseCase::Game::Updater';
-use aliased 'Kasetsu::UseCase::Game::Updater::EventExecuter';
+use aliased 'Kasetsu::UseCase::Game::Updater::EventExecutor';
 use Time::Piece;
 
 my ($db, $_temp_files) =
@@ -24,7 +24,7 @@ my $updater_mock = mock Updater, => (
     _flow_towns_farmer => sub {},
   ],
 );
-my $_event_executer_mock = mock EventExecuter, => ( override => [ execute => sub {} ] );
+my $_event_executor_mock = mock EventExecutor, => ( override => [ execute => sub {} ] );
 
 my $game_date_file = $db->get_collection('game_date');
 my $unix_time = 1767500000;

@@ -1,4 +1,4 @@
-package Kasetsu::UseCase::Game::CommandExecuter;
+package Kasetsu::UseCase::Game::CommandExecutor;
 use Kasetsu::Base;
 use namespace::autoclean;
 
@@ -19,10 +19,6 @@ install_method execute => +{
 1;
 
 __END__
-
-PlayerUpdater のプライベートメソッドにすべき場所する
-
-Executer は Executor が正しい 他クラス含め rename
 
 log_player は UseCase::Game::PlayerLogger に移動 has player, game_date, time で log メソッドでログる PlayerLogger->log($msg)
 PerlData で command のモデルを作成 [ +{ requires_country, money_cost, rice_cost, name_ja, category, requires_input, requires_condition }, ... ]

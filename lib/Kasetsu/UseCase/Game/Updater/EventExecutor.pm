@@ -1,4 +1,4 @@
-package Kasetsu::UseCase::Game::Updater::EventExecuter;
+package Kasetsu::UseCase::Game::Updater::EventExecutor;
 use Kasetsu::Base;
 use namespace::autoclean;
 

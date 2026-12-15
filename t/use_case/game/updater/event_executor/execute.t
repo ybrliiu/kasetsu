@@ -5,19 +5,19 @@ use aliased 'Test::Kasetsu::TextDatabase::DatabaseBuilder';
 use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 
-use aliased 'Kasetsu::UseCase::Game::Updater::EventExecuter';
+use aliased 'Kasetsu::UseCase::Game::Updater::EventExecutor';
 use Time::Piece;
 
 my ($db, $_temp_files) = DatabaseBuilder->build([qw( towns game_date game_log game_summary_log )]);
 my $towns_file = $db->get_collection('towns');
 my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] );
 
-my $_event_executer_mock = mock EventExecuter, => ( override => [ _is_hit_event => sub { 1 } ] );
+my $_event_executor_mock = mock EventExecutor, => ( override => [ _is_hit_event => sub { 1 } ] );
 my $game_date = DTOFactory->create(game_date => +{ elapsed_year => 2, month => 3 });
 my $time = Time::Piece->strptime('2026-12-12 10:20:30', '%Y-%m-%d %H:%M:%S');
 
 subtest 'いなごの大群' => sub {
-  my $_mock = mock EventExecuter, => ( override => [ _choose_event_index => sub { 0 } ] );
+  my $_mock = mock EventExecutor, => ( override => [ _choose_event_index => sub { 0 } ] );
   $towns_file->store_all_rows([
     DTOFactory->create(towns => +{
       index => 0,
@@ -25,7 +25,7 @@ subtest 'いなごの大群' => sub {
     }),
   ]);
 
-  EventExecuter->execute($game_date, $time);
+  EventExecutor->execute($game_date, $time);
 
   my $town = $towns_file->fetch_row_by_index(0);
   is $town->farm, 800;
@@ -34,7 +34,7 @@ subtest 'いなごの大群' => sub {
 };
 
 subtest '洪水' => sub {
-  my $_mock = mock EventExecuter, => ( override => [ _choose_event_index => sub { 1 } ] );
+  my $_mock = mock EventExecutor, => ( override => [ _choose_event_index => sub { 1 } ] );
   $towns_file->store_all_rows([
     DTOFactory->create(towns => +{
       index => 0,
@@ -44,7 +44,7 @@ subtest '洪水' => sub {
     }),
   ]);
 
-  EventExecuter->execute($game_date, $time);
+  EventExecutor->execute($game_date, $time);
 
   my $town = $towns_file->fetch_row_by_index(0);
   is $town, object {
@@ -57,7 +57,7 @@ subtest '洪水' => sub {
 };
 
 subtest '疫病' => sub {
-  my $_mock = mock EventExecuter, => ( override => [ _choose_event_index => sub { 2 } ] );
+  my $_mock = mock EventExecutor, => ( override => [ _choose_event_index => sub { 2 } ] );
   $towns_file->store_all_rows([
     DTOFactory->create(towns => +{
       index => 0,
@@ -65,7 +65,7 @@ subtest '疫病' => sub {
     }),
   ]);
 
-  EventExecuter->execute($game_date, $time);
+  EventExecutor->execute($game_date, $time);
 
   my $town = $towns_file->fetch_row_by_index(0);
   is $town->farmer, 800;
@@ -74,7 +74,7 @@ subtest '疫病' => sub {
 };
 
 subtest '豊作' => sub {
-  my $_mock = mock EventExecuter, => ( override => [ _choose_event_index => sub { 3 } ] );
+  my $_mock = mock EventExecutor, => ( override => [ _choose_event_index => sub { 3 } ] );
   $towns_file->store_all_rows([
     DTOFactory->create(towns => +{
       index => 0,
@@ -83,7 +83,7 @@ subtest '豊作' => sub {
     }),
   ]);
 
-  EventExecuter->execute($game_date, $time);
+  EventExecutor->execute($game_date, $time);
 
   my $town = $towns_file->fetch_row_by_index(0);
   is $town->farm, 1200;
@@ -92,7 +92,7 @@ subtest '豊作' => sub {
 };
 
 subtest '大地震' => sub {
-  my $_mock = mock EventExecuter, => ( override => [ _choose_event_index => sub { 4 } ] );
+  my $_mock = mock EventExecutor, => ( override => [ _choose_event_index => sub { 4 } ] );
   $towns_file->store_all_rows([
     DTOFactory->create(towns => +{
       index => 0,
@@ -103,7 +103,7 @@ subtest '大地震' => sub {
     }),
   ]);
 
-  EventExecuter->execute($game_date, $time);
+  EventExecutor->execute($game_date, $time);
 
   my $town = $towns_file->fetch_row_by_index(0);
     is $town, object {
@@ -117,7 +117,7 @@ subtest '大地震' => sub {
 };
 
 subtest '商店の賑わい' => sub {
-  my $_mock = mock EventExecuter, => ( override => [ _choose_event_index => sub { 5 } ] );
+  my $_mock = mock EventExecutor, => ( override => [ _choose_event_index => sub { 5 } ] );
   $towns_file->store_all_rows([
     DTOFactory->create(towns => +{
       index => 0,
@@ -128,7 +128,7 @@ subtest '商店の賑わい' => sub {
     }),
   ]);
 
-  EventExecuter->execute($game_date, $time);
+  EventExecutor->execute($game_date, $time);
 
   my $town = $towns_file->fetch_row_by_index(0);
     is $town, object {
