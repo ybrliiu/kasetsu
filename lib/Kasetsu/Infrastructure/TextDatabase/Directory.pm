@@ -6,21 +6,10 @@ use namespace::autoclean;
 BEGIN { with 'Kasetsu::Infrastructure::TextDatabase::Collection' }
 
 use File::Spec;
-use aliased 'Kasetsu::Infrastructure::TextDatabase::File';
 
-use constant FileClassType => Type::Tiny->new(
-  parent     => ClassName,
-  name       => 'FileClassType',
-  constraint => sub {
-    my $value = shift;
-    $value->isa(File);
-  },
-);
-
-# XXX: 拡張性が必要になれば file の Factory を作り差し替える
-has file_class => (
+has file_factory  => (
   is       => 'ro',
-  isa      => FileClassType,
+  isa      => ConsumerOf['Kasetsu::Infrastructure::TextDatabase::FileFactoryRole'],
   required => 1,
 );
 
@@ -39,7 +28,7 @@ sub file_of_id {
   state $c = compile(Invocant, Str);
   my ($self, $id) = $c->(@_);
 
-  $self->file_class->new(
+  $self->file_factory->create(
     path   => $self->_make_file_path($id),
     record => $self->record,
   );
@@ -51,7 +40,7 @@ sub all_exists_files {
   my $file_extension = $self->file_extension;
   my @files =
     map {
-      $self->file_class->new(
+      $self->file_factory->create(
         path   => $self->_make_file_path($_),
         record => $self->record,
       );

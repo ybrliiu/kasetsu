@@ -9,14 +9,20 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase::SingleRowFile';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::MultipleRowsFile';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::LogFile';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::HugeLogFile';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::SingleRowFileFactory';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::MultipleRowsFileFactory';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::LogFileFactory';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::HugeLogFileFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Record' => 'Record', qw( RecordType );
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Columns';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Column' => 'Column', qw( AccessControlType );
 use aliased 'Kasetsu::Infrastructure::TextDatabase::NestedColumn';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::JSONColumn';
 use Kasetsu::Infrastructure::TextDatabase::MetaDTOClassCreator qw( create_meta_dto_class );
+
 use Hash::Util qw( lock_ref_keys );
 use Class::Load qw( is_class_loaded );
+use Carp qw( croak );
 use Kasetsu::Home qw( detect_home_dir );
 use Kasetsu::Type::Utils qw( TypeConstraintType MaybeClassName );
 
@@ -31,7 +37,6 @@ use Kasetsu::Type::Utils qw( TypeConstraintType MaybeClassName );
     huge_log_file
     collection
     path
-    file_class
     max_lines
     record
     dto_class
@@ -39,15 +44,11 @@ use Kasetsu::Type::Utils qw( TypeConstraintType MaybeClassName );
     attribute
     nested_column
     json_column
+    file
+    type
   );
 
-  my @file_classes_alias = qw(
-    SingleRowFile
-    MultipleRowsFile
-    LogFile
-  );
-
-  our @EXPORT = (@class_methods, @dsls, @file_classes_alias);
+  our @EXPORT = (@class_methods, @dsls);
 }
 
 sub database {
@@ -68,9 +69,9 @@ sub collection (&) { shift }
 
     my $dir = do {
       local $Building_data{collection_params} = lock_ref_keys({
-        path       => undef,
-        file_class => undef,
-        record     => undef,
+        path         => undef,
+        file_factory => undef,
+        record       => undef,
       });
       $code->();
       Directory->new($Building_data{collection_params});
@@ -171,16 +172,16 @@ sub collection (&) { shift }
     $Building_data{collection_params}{path} = $abs_path;
   }
 
-  sub file_class($) {
-    state $c = compile(Enum[ SingleRowFile, MultipleRowsFile, HugeLogFile ]); 
-    my ($file_class) = $c->(@_);
-    $Building_data{collection_params}{file_class} = $file_class;
-  }
-
   sub max_lines($) {
     state $c = compile(Int); 
     my ($max_lines) = $c->(@_);
-    $Building_data{collection_params}{max_lines} = $max_lines;
+
+    if ( exists $Building_data{file_params} ) {
+      $Building_data{file_params}{params}{max_lines} = $max_lines;
+    }
+    else {
+      $Building_data{collection_params}{max_lines} = $max_lines;
+    }
   }
 
   sub record(&) {
@@ -284,6 +285,38 @@ sub collection (&) { shift }
       access_control => $args->{is},
       record         => $args->{record},
     );
+  }
+
+  sub file(&) {
+    my $code = shift;
+
+    my $file_factory = do {
+      local $Building_data{file_params} = lock_ref_keys({
+        type   => undef,
+        params => +{},
+      });
+      $code->();
+
+      my ($type, $params) = $Building_data{file_params}->@{qw( type params )};
+      my $klass = +{
+        single_row    => SingleRowFileFactory,
+        multiple_rows => MultipleRowsFileFactory,
+        log           => LogFileFactory,
+        huge_log      => HugeLogFileFactory,
+      }->{$type} or croak "不明なファイルタイプが指定されています: $type";
+
+      $klass->new(%$params);
+    };
+    $code->();
+
+    $Building_data{collection_params}{file_factory} = $file_factory;
+  }
+
+  sub type ($) {
+    state $c = compile(Enum[qw( single_row multiple_rows log huge_log )]);
+    my ($type) = $c->(@_);
+
+    $Building_data{file_params}{type} = $type;
   }
 }
 

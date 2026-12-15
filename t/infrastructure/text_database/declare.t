@@ -6,8 +6,8 @@ package SomeDatabse {
   use Kasetsu::Infrastructure::TextDatabase::Declare;
 
   directory user => collection {
-    path       './script/charalog/main';
-    file_class SingleRowFile;
+    path './script/charalog/main';
+    file { type 'single_row' };
     record {
       dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::User';
       column id => (

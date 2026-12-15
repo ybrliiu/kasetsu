@@ -9,8 +9,8 @@ use Kasetsu::Home qw( detect_home_dir );
 my $INDEX_INI = load( File::Spec->catfile( detect_home_dir(), qw( script ini_file index.ini ) ) );
 
 directory players => collection {
-  path       $INDEX_INI->{CHARA_DATA};
-  file_class SingleRowFile;
+  path $INDEX_INI->{CHARA_DATA};
+  file { type 'single_row' };
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
     column id               => ( is => 'ro', isa => Str );
@@ -52,11 +52,16 @@ directory players => collection {
   };
 };
 
-single_row_file access_counter => collection {
-  path 'log_file/counter.cgi';
+# 
+directory player_logs => collection {
+  path './charalog/log';
+  file {
+    type 'log';
+    max_lines 1000;
+  };
   record {
-    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::AccessCounter';
-    column num => ( is => 'rw', isa => Int );
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerLog';
+    column line => ( is => 'ro', isa => Str );
   };
 };
 
@@ -67,6 +72,14 @@ log_file player_update_logs => collection {
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerUpdateLog';
     column line => ( is => 'ro', isa => Str );
+  };
+};
+
+single_row_file access_counter => collection {
+  path 'log_file/counter.cgi';
+  record {
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::AccessCounter';
+    column num => ( is => 'rw', isa => Int );
   };
 };
 
@@ -195,6 +208,7 @@ multiple_rows_file towns_defenders => collection {
   };
 };
 
+# 都市データ, 初期都市データ
 for my $pair (
   [ towns         => $INDEX_INI->{TOWN_LIST} ],
   [ initial_towns => $INDEX_INI->{F_TOWN_LIST} ]

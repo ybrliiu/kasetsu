@@ -7,6 +7,7 @@ use Mouse::Meta::Class;
 use Mouse::Meta::Attribute;
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Directory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::SingleRowFile';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::SingleRowFileFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Record';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Column';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Columns';
@@ -46,9 +47,9 @@ my $row_class = create_class('Row' => $columns);
 
 my $tmpdir = File::Temp->newdir();
 my $dir = Directory->new(
-  path       => $tmpdir->dirname,
-  file_class => SingleRowFile,
-  record     => Record->new(
+  path         => $tmpdir->dirname,
+  file_factory => SingleRowFileFactory->new,
+  record       => Record->new(
     dto_class => 'Row',
     columns   => $columns,
   ),
