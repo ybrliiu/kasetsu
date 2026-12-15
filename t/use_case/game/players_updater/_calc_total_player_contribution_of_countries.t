@@ -20,7 +20,7 @@ subtest '国ごとに貢献値を合計する' => sub {
     create_player(3, 0),
   ];
 
-  is PlayersUpdater->calc_total_player_contribution_of_countries($players), +{
+  is PlayersUpdater->_calc_total_player_contribution_of_countries($players), +{
     1 => 400,
     2 => 50,
     3 => 0,
@@ -28,7 +28,7 @@ subtest '国ごとに貢献値を合計する' => sub {
 };
 
 subtest 'プレイヤーがいない場合は空' => sub {
-  is PlayersUpdater->calc_total_player_contribution_of_countries([]), +{};
+  is PlayersUpdater->_calc_total_player_contribution_of_countries([]), +{};
 };
 
 done_testing;

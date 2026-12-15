@@ -36,10 +36,10 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
     if ($game_date->month == 1 || $game_date->month == 7) {
       my @players = map { $_->[0] } @players_and_files;
       $total_player_contribution_of_country_id =
-        $class->calc_total_player_contribution_of_countries(\@players);
+        $class->_calc_total_player_contribution_of_countries(\@players);
     }
 
-    my $command_executable_players_and_files = $class->filter_command_executable_players_and_files({
+    my $command_executable_players_and_files = $class->_filter_command_executable_players_and_files({
       players_and_files => \@players_and_files,
       time => $time,
       game_date => $game_date,
@@ -91,7 +91,7 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
   $locker->unlock();
 };
 
-install_method calc_total_player_contribution_of_countries => ArrayRef[ InstanceOf[PlayerDTO] ], HashRef[Int], sub ($class, $players) {
+install_method _calc_total_player_contribution_of_countries => ArrayRef[ InstanceOf[PlayerDTO] ], HashRef[Int], sub ($class, $players) {
   my %total_player_contribution_of_country_id;
   for my $player (@$players) {
     $total_player_contribution_of_country_id{ $player->country_id } += $player->contribution;
@@ -99,7 +99,7 @@ install_method calc_total_player_contribution_of_countries => ArrayRef[ Instance
   \%total_player_contribution_of_country_id;
 };
 
-install_method filter_command_executable_players_and_files => +{
+install_method _filter_command_executable_players_and_files => +{
   players_and_files => ArrayRef[ Tuple[ InstanceOf[PlayerDTO], InstanceOf[SingleRowFile] ] ],
   time => InstanceOf['Time::Piece'],
   game_date => InstanceOf[GameDateDTO],

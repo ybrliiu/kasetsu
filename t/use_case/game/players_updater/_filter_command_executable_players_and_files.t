@@ -25,7 +25,7 @@ my sub create_player_and_file ($id, $command_execute_at) {
 }
 
 my sub filter ($players_and_files, $time) {
-  my $result = PlayersUpdater->filter_command_executable_players_and_files({
+  my $result = PlayersUpdater->_filter_command_executable_players_and_files({
     players_and_files => $players_and_files,
     time => $time,
     game_date => $game_date,
