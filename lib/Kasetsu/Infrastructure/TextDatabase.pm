@@ -26,8 +26,8 @@ directory players => collection {
     column country_id       => ( is => 'rw', isa => Int );
     column money            => ( is => 'rw', isa => Int );
     column rice             => ( is => 'rw', isa => Int );
-    column contribute       => ( is => 'rw', isa => Int );
-    column class            => ( is => 'rw', isa => Int );
+    column contribution     => ( is => 'rw', isa => Int );
+    column rank_points      => ( is => 'rw', isa => Int );
     column weapon_index     => ( is => 'rw', isa => Int );
     column book_index       => ( is => 'rw', isa => Int );
     column loyalty          => ( is => 'rw', isa => Int );
