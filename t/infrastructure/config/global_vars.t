@@ -19,11 +19,12 @@ subtest '設定ファイルが存在する' => sub {
     field MEMBER_2 => '山田リョウ';
     field MEMBER_3 => '喜多郁代';
   };
-  
+
   is load('tmp.pl'), hash {
     field hoge => 1;
     field fuga => 2;
     field piyo => 3;
+    field hoge_list => [1, 1];
   }, '以前読み込んだ設定ファイルの内容は含まれない';
 };
 

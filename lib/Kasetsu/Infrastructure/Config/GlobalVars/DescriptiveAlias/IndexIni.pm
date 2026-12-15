@@ -4,10 +4,23 @@ use Kasetsu::Infrastructure::Config::GlobalVars qw( load );
 
 my $INDEX_INI = load('./script/ini_file/index.ini');
 
-sub YEAR_OF_GAME_START             { $INDEX_INI->{F_YEAR} }
-sub UPDATE_TIME_PER_TURN           { $INDEX_INI->{TIME_REMAKE} }
-sub MAX_FARMER                     { $INDEX_INI->{NOU_MAX} }
+# プレイヤー更新ログをとるかどうか
 sub IS_PLAYER_UPDATE_LOG_AVAILABLE { $INDEX_INI->{ACT_LOG} }
+
+# 1ターンあたりの更新時間（単位：秒）
+sub UPDATE_TIME_PER_TURN { $INDEX_INI->{TIME_REMAKE} }
+
+# ゲーム開始年度
+sub YEAR_OF_GAME_START { $INDEX_INI->{F_YEAR} }
+
+# 農民の最大数
+sub MAX_FARMER { $INDEX_INI->{NOU_MAX} }
+
+# 階級アップに必要な階級値
+sub POINTS_TO_NEXT_RANK { $INDEX_INI->{LANK} }
+
+# 階級のリスト
+sub RANKS { $INDEX_INI->{LANK_LIST} }
 
 1;
 

@@ -23,7 +23,8 @@ sub load {
 
   die $@ if $@;
 
-  do {
+  state %cache;
+  $cache{$filename} //= do {
     my %config;
     no strict 'refs';
     while ( my ($name, $glob) = each %{ $package_name . '::' } ) {
@@ -31,9 +32,14 @@ sub load {
       if ( defined $$glob ) {
         $config{$name} = $$glob;
       }
+      # 同名のスカラ変数と配列変数が存在するため, 
+      # ハッシュ内で衝突しないよう変数名の後ろに _list をつけて格納する
+      if (@$glob) {
+        $config{"${name}_list"} = \@$glob;
+      }
     }
     lock_hashref \%config;
-  }
+  };
 }
 
 1;
