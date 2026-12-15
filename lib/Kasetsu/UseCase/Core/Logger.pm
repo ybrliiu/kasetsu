@@ -5,6 +5,7 @@ use Exporter 'import';
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use constant GameLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameLog';
 use constant GameSummaryLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameSummaryLog';
+use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 use constant PlayerLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerLog';
 
 use Encode qw( decode_utf8 );
@@ -22,8 +23,8 @@ install_sub log_game_summary => [ Str, InstanceOf['Time::Piece'] ], Any, sub ($m
   $log_file->append_row( GameSummaryLogDTO->new(line => "<strong>$message</strong>(@{[ decode_utf8 $time->strftime('%d日%H時%M分%S秒') ]})") );
 };
 
-install_sub log_player => [ Str, InstanceOf['Time::Piece'] ], Any, sub ($message, $time) {
-  my $log_file = TextDatabase->database->get_collection('player_log');
+install_sub log_player => [ InstanceOf[PlayerDTO], Str, InstanceOf['Time::Piece'] ], Any, sub ($player, $message, $time) {
+  my $log_file = TextDatabase->database->get_collection('player_logs')->file_of_id($player->id);
   $log_file->append_row( PlayerLogDTO->new(line => "$message(@{[ decode_utf8 $time->strftime('%d日%H時%M分%S秒') ]})") );
 };
 

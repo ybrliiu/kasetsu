@@ -13,67 +13,80 @@ use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
 
 use Time::Piece;
+use File::Spec;
+use Kasetsu::Home qw( detect_home_dir );
 use Kasetsu::UseCase::Core::Logger qw( log_player );
 
 install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
 
   # プレイヤー更新処理中に別プロセスが同じ処理を行わないようにディレクトリでロックする
-  my $locker = ProcessExclusiveLocker->new(dirname => IndexIni->PLAYERS_UPDATER_LOCK_FILE);
+  my $locker = do {
+    my $dir_path = File::Spec->catfile( detect_home_dir(), 'script', IndexIni->PLAYERS_UPDATER_LOCK_DIR );
+    ProcessExclusiveLocker->new(dirname => $dir_path);
+  };
   $locker->lock();
 
-  my $db = TextDatabase->database;
-  my $game_date = $db->get_collection('game_date')->fetch_row();
-  my @players_and_files = map { [ $_->fetch_row(), $_ ] } $db->get_collection('players')->all_exists_files()->@*;
+  try {
+    my $db = TextDatabase->database;
+    my $game_date = $db->get_collection('game_date')->fetch_row();
+    my @players_and_files = map { [ $_->fetch_row(), $_ ] } $db->get_collection('players')->all_exists_files()->@*;
 
-  # 1, 7月は給料付与処理が行われ, その際に国ごとに貢献値合計を利用するためループ外で予め計算しておく
-  my $total_player_contribution_of_country_id = {};
-  if ($game_date->month == 1 || $game_date->month == 7) {
-    my @players = map { $_->[0] } @players_and_files;
-    $total_player_contribution_of_country_id =
-      $class->calc_total_player_contribution_of_countries(\@players);
-  }
-
-  my $command_executable_players_and_files = $class->filter_command_executable_players_and_files({
-    players_and_files => \@players_and_files,
-    time => $time,
-    game_date => $game_date,
-  });
-  for my $player_and_file (@$command_executable_players_and_files) {
-    my ($player, $player_file) = @$player_and_file;
-
-    if ($game_date->month == 1) {
-      my $salary =
-        SalaryReceiver->receive_salary_in_money($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
-      log_player($game_date->month . '月:税金で<font color=red>' . $salary . '</font>の金を徴収しました。', $time);
-
-      RankUpService->try_rank_up(
-        player => $player,
-        game_date => $game_date,
-        time => $time
-      );
-    }
-    elsif ($game_date->month == 7) {
-      my $salary =
-        SalaryReceiver->receive_salary_in_rice($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
-      log_player($game_date->month . '月:収穫で<font color=red>' . $salary . '</font>の食料を収穫しました。', $time);
-
-      RankUpService->try_rank_up(
-        player => $player,
-        game_date => $game_date,
-        time => $time
-      );
+    # 1, 7月は給料付与処理が行われ, その際に国ごとに貢献値合計を利用するためループ外で予め計算しておく
+    my $total_player_contribution_of_country_id = {};
+    if ($game_date->month == 1 || $game_date->month == 7) {
+      my @players = map { $_->[0] } @players_and_files;
+      $total_player_contribution_of_country_id =
+        $class->calc_total_player_contribution_of_countries(\@players);
     }
 
-    # 次回のコマンド実行時刻に更新
-    $player->command_execute_at( $player->command_execute_at + IndexIni->UPDATE_TIME_PER_TURN );
-    $player_file->store_row($player);
+    my $command_executable_players_and_files = $class->filter_command_executable_players_and_files({
+      players_and_files => \@players_and_files,
+      time => $time,
+      game_date => $game_date,
+    });
+    for my $player_and_file (@$command_executable_players_and_files) {
+      my ($player, $player_file) = @$player_and_file;
 
-    # コマンドデータオープン
-    # 各コマンドの実行
-    # 兵士への米支払い + 脱走処理
-    # 各能力の上昇処理
-    # プレイヤー更新ログへの記録
+      if ($game_date->month == 1) {
+        my $salary =
+          SalaryReceiver->receive_salary_in_money($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
+
+        RankUpService->try_rank_up(
+          player => $player,
+          game_date => $game_date,
+          time => $time
+        );
+
+        log_player($player, $game_date->month . '月:税金で<font color=red>' . $salary . '</font>の金を徴収しました。', $time);
+      }
+      elsif ($game_date->month == 7) {
+        my $salary =
+          SalaryReceiver->receive_salary_in_rice($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
+
+        RankUpService->try_rank_up(
+          player => $player,
+          game_date => $game_date,
+          time => $time
+        );
+
+        log_player($player, $game_date->month . '月:収穫で<font color=red>' . $salary . '</font>の食料を収穫しました。', $time);
+      }
+
+      # 次回のコマンド実行時刻に更新
+      $player->command_execute_at( $player->command_execute_at + IndexIni->UPDATE_TIME_PER_TURN );
+      $player_file->store_row($player);
+
+      # コマンドデータオープン
+      # 各コマンドの実行
+      # 兵士への米支払い + 脱走処理
+      # 各能力の上昇処理
+      # プレイヤー更新ログへの記録
+    }
   }
+  catch($e) {
+    $locker->unlock();
+    die $e;
+  };
 
   $locker->unlock();
 };

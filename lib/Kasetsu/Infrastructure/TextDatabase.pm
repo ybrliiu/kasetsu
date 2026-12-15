@@ -52,7 +52,6 @@ directory players => collection {
   };
 };
 
-# 
 directory player_logs => collection {
   path './charalog/log';
   file {
@@ -62,6 +61,24 @@ directory player_logs => collection {
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerLog';
     column line => ( is => 'ro', isa => Str );
+  };
+};
+
+directory player_commands => collection {
+  path './charalog/command';
+  file {
+    type 'log';
+    max_lines $INDEX_INI->{MAX_COM};
+  };
+  record {
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerCommand';
+    column id          => ( is => 'ro', isa => Int );
+    column extra_1     => ( is => 'ro', isa => Str );
+    column description => ( is => 'ro', isa => Str );
+    column entered_at  => ( is => 'ro', isa => Int ); # 記録しているだけで使っていないっぽい
+    column extra_2     => ( is => 'ro', isa => Str );
+    column extra_3     => ( is => 'ro', isa => Str );
+    column extra_4     => ( is => 'ro', isa => Str );
   };
 };
 

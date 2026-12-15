@@ -5,49 +5,85 @@ use Test2::V0;
 use aliased 'Test::Kasetsu::TextDatabase::DatabaseBuilder';
 use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
+use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater';
+use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
+use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
+use Kasetsu::UseCase::Core::Logger;
 use Time::Piece;
+use File::Temp;
+use File::Spec;
 
-my ($db, $_temp_files) = DatabaseBuilder->build([qw( towns players game_date )]);
-my $towns_file = $db->get_collection('towns');
+# 給料の計算, 昇格処理, 国ごとの貢献値の合計, コマンド実行対象の判定はそれぞれの単体テストで確認しているため,
+# ここでは update がそれらをどう呼び出し, 結果をどう扱うかを確認する
+
+my ($db, $_temp_files) = DatabaseBuilder->build([qw( players game_date player_logs )]);
 my $players_dir = $db->get_collection('players');
 my $game_date_file = $db->get_collection('game_date');
+my $player_logs_dir = $db->get_collection('player_logs');
 my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] );
+
+# 本番のロックディレクトリを使わないよう, 一時ディレクトリの中でロックする
+my $lock_temp_dir = File::Temp->newdir();
+my $lock_dir = File::Spec->catdir("$lock_temp_dir", 'lockdir');
+my $_locker_mock = mock ProcessExclusiveLocker, => ( override => [ dirname => sub { $lock_dir } ] );
+
+# 給料の受取と昇格処理は呼び出しを記録するだけにする
+my $salary_receiver_mock = mock SalaryReceiver, => (
+  track => 1,
+  override => [
+    receive_salary_in_money => sub ($class, $player, $total_contribution) {
+      $player->money(9999);
+      123;
+    },
+    receive_salary_in_rice => sub ($class, $player, $total_contribution) {
+      $player->rice(9999);
+      456;
+    },
+  ],
+);
+my $rank_up_service_mock = mock RankUpService, => (
+  track => 1,
+  override => [
+    try_rank_up => sub ($class, %args) {
+      Kasetsu::UseCase::Core::Logger::log_player($args{player}, '昇格', $args{time});
+    },
+  ],
+);
 
 my $update_time = IndexIni->UPDATE_TIME_PER_TURN;
 my $month_end_at = 1767500000;
 my $executable_at = $month_end_at - 2 * $update_time;
 my $time = Time::Piece->new($month_end_at);
 
-# 国1の収入 金: 1000 * 8 * 10000 / 10000 = 8000, 米: 500 * 8 * 10000 / 10000 = 4000
-$towns_file->store_all_rows([
-  DTOFactory->create(towns => +{ index => 0, country_id => 1, business => 1000, farm => 500, farmer => 10000 }),
-]);
-
 my %initial_params_of_id = (
-  # 階級0 (最大支給額 1000)
-  a => { country_id => 1, contribution => 100, rank_points => 0, command_execute_at => $executable_at },
-  # 最高階級 (最大支給額 4000)
-  c => { country_id => 1, contribution => 300, rank_points => IndexIni->POINTS_TO_NEXT_RANK * 100, command_execute_at => $executable_at },
+  a => { country_id => 1, contribution => 100, command_execute_at => $executable_at },
+  b => { country_id => 1, contribution => 300, command_execute_at => $executable_at },
   # 国2は貢献値合計が0
-  b => { country_id => 2, contribution => 0, rank_points => 0, command_execute_at => $executable_at },
+  c => { country_id => 2, contribution => 0, command_execute_at => $executable_at },
   # 月の更新時刻を過ぎているためコマンド実行対象外. 貢献値は国の合計には含まれる
-  z => { country_id => 1, contribution => 400, rank_points => 0, command_execute_at => $month_end_at },
+  z => { country_id => 1, contribution => 400, command_execute_at => $month_end_at },
 );
 
 my sub setup ($month) {
+  $_->clear_sub_tracking() for $salary_receiver_mock, $rank_up_service_mock;
   $game_date_file->store_row(DTOFactory->create(game_date => +{ month => $month, month_end_at => $month_end_at }));
   for my ($id, $params) (%initial_params_of_id) {
     $players_dir->file_of_id($id)->store_row(DTOFactory->create(players => +{
       id => $id, money => 1000, rice => 1000, %$params,
     }));
+    # ログファイルが存在しないと追記できないため空のファイルを用意する
+    my $log_path = $player_logs_dir->file_of_id($id)->path;
+    open my $fh, '>', $log_path or die $!;
+    close $fh;
   }
 }
 
 my sub teardown () {
   $_->remove() for $players_dir->all_exists_files()->@*;
+  $_->remove() for $player_logs_dir->all_exists_files()->@*;
   $game_date_file->remove();
 }
 
@@ -55,44 +91,74 @@ my sub fetch_player ($id) {
   $players_dir->file_of_id($id)->fetch_row();
 }
 
-subtest '1月は金の給料を受け取る' => sub {
+# 新しいログが先頭
+my sub fetch_player_log_lines ($id) {
+  [ map { $_->line } $player_logs_dir->file_of_id($id)->fetch_all_rows()->@* ];
+}
+
+# 給料受取の呼び出しごとの [プレイヤーID, 国の貢献値合計]
+my sub salary_calls ($method_name) {
+  [
+    sort { $a->[0] cmp $b->[0] }
+    map { [ $_->{args}[1]->id, $_->{args}[2] ] }
+    ( $salary_receiver_mock->sub_tracking->{$method_name} // [] )->@*
+  ];
+}
+
+# 昇格処理が呼び出されたプレイヤーのID
+my sub rank_up_player_ids () {
+  [
+    sort
+    map { my (undef, %args) = $_->{args}->@*; $args{player}->id }
+    ( $rank_up_service_mock->sub_tracking->{try_rank_up} // [] )->@*
+  ];
+}
+
+subtest '1月' => sub {
   setup(1);
 
   PlayersUpdater->update($time);
 
-  # 8000 * 100 / 800 + 100 * 1.3 = 1130 => 最大支給額 1000
-  is fetch_player('a'), object { call money => 1000 + 1000; call rice => 1000 }, '最大支給額で頭打ち';
-  # 8000 * 300 / 800 + 300 * 1.3 = 3390
-  is fetch_player('c'), object { call money => 1000 + 3390; call rice => 1000 };
-  is fetch_player('b'), object { call money => 1000; call rice => 1000 }, '貢献値合計が0の国でもエラーにならない';
-  is fetch_player('z'), object { call money => 1000; call rice => 1000 }, '対象外のプレイヤーは受け取らない';
+  is salary_calls('receive_salary_in_money'), [ [ a => 800 ], [ b => 800 ], [ c => 1 ] ], 'コマンド実行対象のプレイヤーが, 所属国の貢献値合計(0の場合は1)で金の給料を受け取る';
+  is salary_calls('receive_salary_in_rice'), [], '米の給料は受け取らない';
+  is rank_up_player_ids(), [qw( a b c )], '昇格処理が呼ばれる';
+
+  is fetch_player('a')->money, 9999, '給料受取による変更が保存される';
+  is fetch_player_log_lines('a'), [
+    match qr/^1月:税金で<font color=red>123<\/font>の金を徴収しました。/,
+    match qr/^昇格/,
+  ], '昇格処理の後に給料のログが残る';
+  is fetch_player_log_lines('z'), [], '対象外のプレイヤーにはログが残らない';
 
   teardown();
 };
 
-subtest '7月は米の給料を受け取る' => sub {
+subtest '7月' => sub {
   setup(7);
 
   PlayersUpdater->update($time);
 
-  # 4000 * 100 / 800 + 100 * 1.3 = 630
-  is fetch_player('a'), object { call money => 1000; call rice => 1000 + 630 };
-  # 4000 * 300 / 800 + 300 * 1.3 = 1890
-  is fetch_player('c'), object { call money => 1000; call rice => 1000 + 1890 };
-  is fetch_player('b'), object { call money => 1000; call rice => 1000 };
-  is fetch_player('z'), object { call money => 1000; call rice => 1000 }, '対象外のプレイヤーは受け取らない';
+  is salary_calls('receive_salary_in_rice'), [ [ a => 800 ], [ b => 800 ], [ c => 1 ] ], 'コマンド実行対象のプレイヤーが, 所属国の貢献値合計(0の場合は1)で米の給料を受け取る';
+  is salary_calls('receive_salary_in_money'), [], '金の給料は受け取らない';
+  is rank_up_player_ids(), [qw( a b c )], '昇格処理が呼ばれる';
+
+  is fetch_player('a')->rice, 9999, '給料受取による変更が保存される';
+  is fetch_player_log_lines('a'), [
+    match qr/^7月:収穫で<font color=red>456<\/font>の食料を収穫しました。/,
+    match qr/^昇格/,
+  ], '昇格処理の後に給料のログが残る';
 
   teardown();
 };
 
-subtest '1, 7月以外は給料を受け取らない' => sub {
+subtest '1, 7月以外' => sub {
   setup(3);
 
   PlayersUpdater->update($time);
 
-  for my $id (sort keys %initial_params_of_id) {
-    is fetch_player($id), object { call money => 1000; call rice => 1000 }, $id;
-  }
+  is $salary_receiver_mock->sub_tracking, {}, '給料の受取は行われない';
+  is $rank_up_service_mock->sub_tracking, {}, '昇格処理は行われない';
+  is fetch_player_log_lines($_), [], "$_: ログは残らない" for sort keys %initial_params_of_id;
 
   teardown();
 };
@@ -106,6 +172,39 @@ subtest 'コマンド実行対象のプレイヤーのみ command_execute_at が
   is fetch_player('z')->command_execute_at, $month_end_at, '対象外のプレイヤーは変わらない';
 
   teardown();
+};
+
+subtest 'ロック' => sub {
+  subtest '更新後はロックが解除される' => sub {
+    setup(1);
+
+    PlayersUpdater->update($time);
+
+    ok !-e $lock_dir;
+
+    teardown();
+  };
+
+  subtest '更新中に例外が発生してもロックが解除される' => sub {
+    setup(1);
+    my $_mock = mock SalaryReceiver, => ( override => [ receive_salary_in_money => sub { die "error\n" } ] );
+
+    like dies { PlayersUpdater->update($time) }, qr/^error/, '例外はそのまま投げられる';
+    ok !-e $lock_dir;
+
+    teardown();
+  };
+
+  subtest 'ロック中は更新できない' => sub {
+    setup(1);
+    mkdir $lock_dir or die $!;
+
+    like dies { PlayersUpdater->update($time) }, qr/排他ロックを取得できませんでした/;
+    is $salary_receiver_mock->sub_tracking, {}, '更新処理は行われない';
+
+    rmdir $lock_dir;
+    teardown();
+  };
 };
 
 done_testing;

@@ -23,7 +23,7 @@ sub POINTS_TO_NEXT_RANK { $INDEX_INI->{LANK} }
 sub RANKS { $INDEX_INI->{LANK_LIST} }
 
 # ロックファイル
-sub PLAYERS_UPDATER_LOCK_FILE { $INDEX_INI->{lockfile2} }
+sub PLAYERS_UPDATER_LOCK_DIR { $INDEX_INI->{lockfile2} }
 
 1;
 
