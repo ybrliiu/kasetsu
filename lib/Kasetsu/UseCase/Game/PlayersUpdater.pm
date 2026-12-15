@@ -10,10 +10,17 @@ use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDat
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
+use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
 
 use Time::Piece;
+use Kasetsu::UseCase::Core::Logger qw( log_player );
 
 install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
+
+  # プレイヤー更新処理中に別プロセスが同じ処理を行わないようにディレクトリでロックする
+  my $locker = ProcessExclusiveLocker->new(dirname => IndexIni->PLAYERS_UPDATER_LOCK_FILE);
+  $locker->lock();
+
   my $db = TextDatabase->database;
   my $game_date = $db->get_collection('game_date')->fetch_row();
   my @players_and_files = map { [ $_->fetch_row(), $_ ] } $db->get_collection('players')->all_exists_files()->@*;
@@ -35,14 +42,29 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
     my ($player, $player_file) = @$player_and_file;
 
     if ($game_date->month == 1) {
-      SalaryReceiver->receive_salary_in_money($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
-      # 階級の上昇
+      my $salary =
+        SalaryReceiver->receive_salary_in_money($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
+      log_player($game_date->month . '月:税金で<font color=red>' . $salary . '</font>の金を徴収しました。', $time);
+
+      RankUpService->try_rank_up(
+        player => $player,
+        game_date => $game_date,
+        time => $time
+      );
     }
     elsif ($game_date->month == 7) {
-      SalaryReceiver->receive_salary_in_rice($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
-      # 階級の上昇
+      my $salary =
+        SalaryReceiver->receive_salary_in_rice($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
+      log_player($game_date->month . '月:収穫で<font color=red>' . $salary . '</font>の食料を収穫しました。', $time);
+
+      RankUpService->try_rank_up(
+        player => $player,
+        game_date => $game_date,
+        time => $time
+      );
     }
 
+    # 次回のコマンド実行時刻に更新
     $player->command_execute_at( $player->command_execute_at + IndexIni->UPDATE_TIME_PER_TURN );
     $player_file->store_row($player);
 
@@ -52,6 +74,8 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
     # 各能力の上昇処理
     # プレイヤー更新ログへの記録
   }
+
+  $locker->unlock();
 };
 
 install_method calc_total_player_contribution_of_countries => ArrayRef[ InstanceOf[PlayerDTO] ], HashRef[Int], sub ($class, $players) {
@@ -85,11 +109,32 @@ __END__
 各月ごとのプレイヤーデータの更新処理
 
 構成内容
+- [x] ディレクトリロック
 - [x] 給料(金/米)の受取
-- 階級の上昇
-- command_execute_at の更新
+- [x] 階級の上昇
+- [x] command_execute_at の更新
 - 各コマンドの実行
 - 兵士への米支払い + 脱走処理
 - 各能力の上昇処理
 - プレイヤー更新ログへの記録
+
+階級の上昇
+
+=for
+  PlayerWithAbilitiesGrowthRole
+    + abilities_growth: AbilitiesGrowth
+    - to_player_dto
+  AbilitiesGrowth
+    + force: AbilityGrowth
+    + intellect: AbilityGrowth
+    + leadership: AbilityGrowth
+    + popular:AbilityGrowth
+    - increment_exp(name)
+    - add_exp(name)
+  AbilityGrowth
+    + value
+    + exp
+    - increment_exp
+    - add_exp
+=cut
 

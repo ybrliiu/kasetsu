@@ -31,10 +31,10 @@ directory players => collection {
     column weapon_index     => ( is => 'rw', isa => Int );
     column book_index       => ( is => 'rw', isa => Int );
     column loyalty          => ( is => 'rw', isa => Int );
-    nested_column ability_exp => (
+    nested_column abilities_exp => (
       is     => 'ro',
       record => record {
-        dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Player::AbilityExp';
+        dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Player::AbilitiesExp';
         column force      => ( is => 'rw', isa => Int );
         column intellect  => ( is => 'rw', isa => Int );
         column leadership => ( is => 'rw', isa => Int );
