@@ -39,7 +39,7 @@ sub fetch_all_rows {
   \@rows;
 }
 
-sub _store_all_rows {
+sub store_all_rows {
   my $self = shift;
   my $dto_class = $self->record->dto_class;
   state %validator_of_dto_class;
@@ -63,7 +63,7 @@ sub append_row {
 
   my $rows = $self->fetch_all_rows();
   unshift @$rows, $row;
-  $self->_store_all_rows($rows);
+  $self->store_all_rows($rows);
 }
 
 sub append_rows {
@@ -75,7 +75,7 @@ sub append_rows {
 
   my $rows = $self->fetch_all_rows();
   unshift @$rows, reverse @$append_rows;
-  $self->_store_all_rows($rows);
+  $self->store_all_rows($rows);
 }
 
 __PACKAGE__->meta->make_immutable;

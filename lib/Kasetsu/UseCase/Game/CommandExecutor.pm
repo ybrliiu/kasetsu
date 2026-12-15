@@ -2,26 +2,46 @@ package Kasetsu::UseCase::Game::CommandExecutor;
 use Kasetsu::Base;
 use namespace::autoclean;
 
-use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
+use aliased 'Kasetsu::Infrastructure::TextDatabase';
+use aliased 'Kasetsu::Infrastructure::PerlFileDatabase';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
+use constant PlayerCommandDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerCommand';
+
+use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
 
 use Time::Piece;
 
-install_method execute => +{
-  player => InstanceOf[PlayerDTO],
-  game_date => InstanceOf[GameDateDTO],
-  time => InstanceOf['Time::Piece'],
-}, Any, sub ($self, $args) {
-  my ($player, $game_date, $time) = @$args{qw( player game_date time )};
+install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], Any, sub ($class, $player, $player_logger) {
+  my $db = TextDatabase->database;
+  my $player_command_file = $db->get_collection('player_commands')->file_of_id($player->id);
+  my @player_commands = $player_command_file->fetch_all_rows();
+  my $player_command_dto = shift @player_commands;
+  push @player_commands, PlayerCommandDTO->new(command_id => 0);
+  $player_command_file->store_all_rows(\@player_commands);
+  # store_all_rows が LogFile から使えるの違和感がある
+  # CommandFile を新しく作る?
 
+  my $pdb = PerlFileDatabase->database;
+  my $command_dto = $pdb->get_collection('commands')->get_row($player_command_dto->command_id);
+  die 'コマンドデータが存在しません' unless defined $command_dto;
+
+  my $command_class = +{
+    # 0 => None,
+    # 1 => FarmDevelopment,
+    # 2 => ,
+    # 3 => ,
+    # 8 => Rice
+  }->{ $command_dto->id };
+  $command_class->new(
+    command_dto   => $command_dto,
+    player        => $player,
+    player_logger => $player_logger
+  )->execute();
 };
 
 1;
 
 __END__
-
-PerlData で command のモデルを作成 [ +{ requires_country, money_cost, rice_cost, name_ja, category, requires_input, requires_condition }, ... ]
- command category のモデルも作成?
 
 1. [ ] player_commands から先頭のデータを shift して読み取り, 空のコマンドデータをpush (ここは後々Coreに移してもいいかも)
 2. [ ] command id に対応する処理を呼び出し
