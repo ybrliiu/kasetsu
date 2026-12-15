@@ -17,9 +17,7 @@ my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] )
 my $time = Time::Piece->strptime('2026-12-12 10:20:30', '%Y-%m-%d %H:%M:%S');
 
 # ログファイルが存在しないと追記できないため空のファイルを用意する
-my $log_path = $player_logs_dir->file_of_id('a')->path;
-open my $fh, '>', $log_path or die $!;
-close $fh;
+$player_logs_dir->file_of_id('a')->touch();
 
 my $logger = PlayerLogger->new(
   player    => PlayerDTO->new(id => 'a'),

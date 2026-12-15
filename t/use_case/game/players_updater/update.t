@@ -74,9 +74,7 @@ my sub setup ($month) {
       id => $id, money => 1000, rice => 1000, %$params,
     }));
     # ログファイルが存在しないと追記できないため空のファイルを用意する
-    my $log_path = $player_logs_dir->file_of_id($id)->path;
-    open my $fh, '>', $log_path or die $!;
-    close $fh;
+    $player_logs_dir->file_of_id($id)->touch();
   }
 }
 

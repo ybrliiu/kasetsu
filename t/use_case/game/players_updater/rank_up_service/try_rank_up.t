@@ -33,9 +33,7 @@ my $time = Time::Piece->new(1767500000);
 my sub create_player (%params) {
   my $player = PlayerDTO->new(id => 'player', force => 10, intellect => 20, leadership => 30, %params);
   # ログファイルが存在しないと追記できないため空のファイルを用意する
-  my $log_path = $player_logs_dir->file_of_id($player->id)->path;
-  open my $fh, '>', $log_path or die $!;
-  close $fh;
+  $player_logs_dir->file_of_id($player->id)->touch();
   $player;
 }
 
