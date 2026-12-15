@@ -26,6 +26,7 @@ sub CHECK_COM{
 	close(IN);
 
 	# 都市データを配列に格納
+    # town_name, town_cou, town_get しか使っていなさそう
 	$zc=0;
 	foreach(@TOWN_DATA){
 		($z2name,$z2con,$z2num,$z2nou,$z2syo,$z2shiro)=split(/<>/);
@@ -50,6 +51,7 @@ sub CHECK_COM{
 				@page = <page>;
 				close(page);
 				($kid,$kpass,$kname,$kchara,$kstr,$kint,$klea,$kcha,$ksol,$kgat,$kcon,$kgold,$krice,$kcex) = split(/<>/,$page[0]);
+                # cou_num は利用されていない
 				$cou_num[$kcon]++;
 				$cex_total[$kcon]+=$kcex;
 				push(@CL_DATA,"@page<br>");
