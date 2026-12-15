@@ -33,9 +33,9 @@ sub load {
         $config{$name} = $$glob;
       }
       # 同名のスカラ変数と配列変数が存在するため, 
-      # ハッシュ内で衝突しないよう変数名の後ろに _list をつけて格納する
+      # ハッシュ内で衝突しないよう変数名の後ろに _LIST をつけて格納する
       if (@$glob) {
-        $config{"${name}_list"} = \@$glob;
+        $config{"${name}_LIST"} = \@$glob;
       }
     }
     lock_hashref \%config;

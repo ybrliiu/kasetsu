@@ -24,7 +24,7 @@ subtest '設定ファイルが存在する' => sub {
     field hoge => 1;
     field fuga => 2;
     field piyo => 3;
-    field hoge_list => [1, 1];
+    field hoge_LIST => [1, 1];
   }, '以前読み込んだ設定ファイルの内容は含まれない';
 };
 

@@ -19,7 +19,7 @@ sub ($class, $player, $total_player_contribution_of_country) {
     + ( $player->contribution * 1.3 )
   );
   my $max_salary = $class->_calc_max_salary($player);
-  $player->money( min( $salary, $max_salary ) );
+  $player->money( $player->money + min( $salary, $max_salary ) );
 };
 
 install_method _calc_country_money_income => InstanceOf[PlayerDTO], Int, sub ($class, $player) {
@@ -46,7 +46,7 @@ sub ($class, $player, $total_player_contribution_of_country) {
     + ( $player->contribution * 1.3 )
   );
   my $max_salary = $class->_calc_max_salary($player);
-  $player->money( min( $salary, $max_salary ) );
+  $player->rice( $player->rice + min( $salary, $max_salary ) );
 };
 
 install_method _calc_country_rice_income => InstanceOf[PlayerDTO], Int, sub ($class, $player) {

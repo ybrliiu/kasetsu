@@ -6,7 +6,7 @@ use namespace::autoclean;
 use List::Util qw( min );
 
 # player DTO の委譲を期待
-# handles => [qw( rank_point )]
+# handles => [qw( rank_points )]
 requires 'player';
 
 has ranks => (
@@ -22,7 +22,7 @@ has points_to_next_rank => (
 );
 
 install_method rank_num => [], Int, sub ($self) {
-  min( int $self->rank_point / $self->points_to_next_rank, scalar $self->ranks->@* );
+  min( int $self->rank_points / $self->points_to_next_rank, $self->ranks->$#* );
 };
 
 install_method rank => [], Str, sub ($self) {

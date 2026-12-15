@@ -9,6 +9,10 @@ use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::Inde
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
+use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
+
+use Time::Piece;
+
 install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
   my $db = TextDatabase->database;
   my $game_date = $db->get_collection('game_date')->fetch_row();
@@ -22,20 +26,20 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
       $class->calc_total_player_contribution_of_countries(\@players);
   }
 
-  my @command_executable_players_and_files = $class->filter_command_executable_players_and_files({
+  my $command_executable_players_and_files = $class->filter_command_executable_players_and_files({
     players_and_files => \@players_and_files,
     time => $time,
     game_date => $game_date,
   });
-  for my $player_and_file (@command_executable_players_and_files) {
+  for my $player_and_file (@$command_executable_players_and_files) {
     my ($player, $player_file) = @$player_and_file;
 
     if ($game_date->month == 1) {
-      $class->receive_salary_in_money($player, $total_player_contribution_of_country_id->{ $player->country_id } // 1);
+      SalaryReceiver->receive_salary_in_money($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
       # 階級の上昇
     }
     elsif ($game_date->month == 7) {
-      $class->receive_salary_in_rice($player, $total_player_contribution_of_country_id->{ $player->country_id } // 1);
+      SalaryReceiver->receive_salary_in_rice($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
       # 階級の上昇
     }
 
@@ -50,9 +54,7 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
   }
 };
 
-install_method calc_total_player_contribution_of_countries => ArrayRef[PlayerDTO], Dict[Int], sub ($class, $players) {
-  my $db = TextDatabase->database;
-  my $countries = $db->get_collection('countries')->fetch_all_rows();
+install_method calc_total_player_contribution_of_countries => ArrayRef[ InstanceOf[PlayerDTO] ], HashRef[Int], sub ($class, $players) {
   my %total_player_contribution_of_country_id;
   for my $player (@$players) {
     $total_player_contribution_of_country_id{ $player->country_id } += $player->contribution;
