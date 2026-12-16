@@ -43,7 +43,6 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
 
 __END__
 
-- player のデータは毎回ループごとに読み取るべき 相手プレイヤーのデータを更新するコマンドがある場合, ループ内で player を更新してしまうと相手プレイヤーのデータが古いままになってしまう
 - ロジックとファイルの読み書きを分離できていない箇所を分離する(ログ以外) SalaryReceiver と _increment_months_after_establish_of_countries が該当
 - ロジックとファイルの読み書き分離のルールを architecture.md に追記する
 - コマンドの実装は まずコマンド向けにファイルを読み書きする処理と, 純粋にデータ操作のみの処理を分離して作成すると良さそう

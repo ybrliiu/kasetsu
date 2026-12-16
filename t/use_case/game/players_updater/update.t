@@ -18,7 +18,7 @@ use File::Spec;
 # 給料の計算, 昇格処理, 国ごとの貢献値の合計, コマンド実行対象の判定はそれぞれの単体テストで確認しているため,
 # ここでは update がそれらをどう呼び出し, 結果をどう扱うかを確認する
 
-my ($db, $_temp_files) = DatabaseBuilder->build([qw( players game_date player_logs )]);
+my ($db, $_temp_files) = DatabaseBuilder->build([qw( players towns game_date player_logs )]);
 my $players_dir = $db->get_collection('players');
 my $game_date_file = $db->get_collection('game_date');
 my $player_logs_dir = $db->get_collection('player_logs');
@@ -33,12 +33,12 @@ my $_locker_mock = mock ProcessExclusiveLocker, => ( override => [ dirname => su
 my $salary_receiver_mock = mock SalaryReceiver, => (
   track => 1,
   override => [
-    receive_salary_in_money => sub ($class, $player, $total_contribution) {
-      $player->money(9999);
+    receive_salary_in_money => sub ($class, %args) {
+      $args{player}->money(9999);
       123;
     },
-    receive_salary_in_rice => sub ($class, $player, $total_contribution) {
-      $player->rice(9999);
+    receive_salary_in_rice => sub ($class, %args) {
+      $args{player}->rice(9999);
       456;
     },
   ],
@@ -97,7 +97,12 @@ my sub fetch_player_log_lines ($id) {
 my sub salary_calls ($method_name) {
   [
     sort { $a->[0] cmp $b->[0] }
-    map { [ $_->{args}[1]->id, $_->{args}[2] ] }
+    map {
+      my @args = $_->{args}->@*;
+      shift @args; # $class を捨てる
+      my %args = @args;
+      [ $args{player}->id, $args{total_player_contribution_of_country} ]
+    }
     ( $salary_receiver_mock->sub_tracking->{$method_name} // [] )->@*
   ];
 }

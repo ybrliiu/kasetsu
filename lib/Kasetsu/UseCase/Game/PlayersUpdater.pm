@@ -53,14 +53,22 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
       );
 
       if ($game_date->month == 1) {
-        my $salary =
-          SalaryReceiver->receive_salary_in_money($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
+        my $towns = $db->get_collection('towns')->fetch_all_rows();
+        my $salary = SalaryReceiver->receive_salary_in_money(
+          player => $player,
+          towns  => $towns,
+          total_player_contribution_of_country => $total_player_contribution_of_country_id->{ $player->country_id } || 1,
+        );
         RankUpService->try_rank_up($player, $player_logger);
         $player_logger->log_with_month('税金で<font color=red>' . $salary . '</font>の金を徴収しました。');
       }
       elsif ($game_date->month == 7) {
-        my $salary =
-          SalaryReceiver->receive_salary_in_rice($player, $total_player_contribution_of_country_id->{ $player->country_id } || 1);
+        my $towns = $db->get_collection('towns')->fetch_all_rows();
+        my $salary = SalaryReceiver->receive_salary_in_rice(
+          player => $player,
+          towns  => $towns,
+          total_player_contribution_of_country => $total_player_contribution_of_country_id->{ $player->country_id } || 1,
+        );
         RankUpService->try_rank_up($player, $player_logger);
         $player_logger->log_with_month('収穫で<font color=red>' . $salary . '</font>の食料を収穫しました。');
       }

@@ -28,7 +28,11 @@ subtest '国の収入を貢献値の割合で分配し, 貢献値 * 1.3 を加�
   $country_income = 1000;
   my $player = create_player(100);
 
-  SalaryReceiver->receive_salary_in_money($player, 400);
+  SalaryReceiver->receive_salary_in_money(
+    player => $player,
+    towns => [],
+    total_player_contribution_of_country => 400,
+  );
 
   # 1000 * 100 / 400 + 100 * 1.3 = 250 + 130
   is $player->money, 500 + 380, '所持金に加算される';
@@ -40,7 +44,11 @@ subtest '給料は最大支給額を超えない' => sub {
   $max_salary = 1000;
   my $player = create_player(100);
 
-  SalaryReceiver->receive_salary_in_money($player, 100);
+  SalaryReceiver->receive_salary_in_money(
+    player => $player,
+    towns => [],
+    total_player_contribution_of_country => 100,
+  );
 
   is $player->money, 500 + 1000;
 
@@ -51,7 +59,11 @@ subtest '貢献値が0なら給料も0' => sub {
   $country_income = 1000;
   my $player = create_player(0);
 
-  SalaryReceiver->receive_salary_in_money($player, 400);
+  SalaryReceiver->receive_salary_in_money(
+    player => $player,
+    towns => [],
+    total_player_contribution_of_country => 400,
+  );
 
   is $player->money, 500;
 };

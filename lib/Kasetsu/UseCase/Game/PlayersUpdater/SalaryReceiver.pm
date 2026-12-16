@@ -4,6 +4,7 @@ use namespace::autoclean;
 
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
+use constant TownDTO   => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank';
@@ -11,9 +12,16 @@ use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank';
 use List::Util qw( sum0 min );
 use Types::Common::Numeric qw( PositiveInt PositiveOrZeroInt );
 
-install_method receive_salary_in_money => [ InstanceOf[PlayerDTO], PositiveInt ], PositiveOrZeroInt,
-sub ($class, $player, $total_player_contribution_of_country) {
-  my $country_income = $class->_calc_country_money_income($player);
+install_method receive_salary_in_money => +{
+  player => InstanceOf[PlayerDTO],
+  towns  => ArrayRef[ InstanceOf[TownDTO] ],
+  total_player_contribution_of_country => PositiveInt,
+}, PositiveOrZeroInt,
+sub ($class, $args) {
+  my ($player, $towns, $total_player_contribution_of_country) =
+    @$args{qw( player towns total_player_contribution_of_country )};
+
+  my $country_income = $class->_calc_country_money_income($player, $towns);
   my $raw_salary = int(
     ( $country_income * $player->contribution / $total_player_contribution_of_country )
     + ( $player->contribution * 1.3 )
@@ -28,16 +36,24 @@ sub ($class, $player, $total_player_contribution_of_country) {
   $salary;
 };
 
-install_method _calc_country_money_income => InstanceOf[PlayerDTO], Int, sub ($class, $player) {
-  my $db = TextDatabase->database;
-  my $towns = $db->get_collection('towns')->fetch_all_rows();
+install_method _calc_country_money_income => [
+  InstanceOf[PlayerDTO],
+  ArrayRef[ InstanceOf[TownDTO] ]
+], Int, sub ($class, $player, $towns) {
   sum0 map { int $_->business * 8 * $_->farmer / 10000 }
     grep { $_->country_id == $player->country_id } @$towns;
 };
 
-install_method receive_salary_in_rice => [ InstanceOf[PlayerDTO], PositiveInt ], PositiveOrZeroInt,
-sub ($class, $player, $total_player_contribution_of_country) {
-  my $country_income = $class->_calc_country_rice_income($player);
+install_method receive_salary_in_rice => +{
+  player => InstanceOf[PlayerDTO],
+  towns  => ArrayRef[ InstanceOf[TownDTO] ],
+  total_player_contribution_of_country => PositiveInt,
+}, PositiveOrZeroInt,
+sub ($class, $args) {
+  my ($player, $towns, $total_player_contribution_of_country) =
+    @$args{qw( player towns total_player_contribution_of_country )};
+
+  my $country_income = $class->_calc_country_rice_income($player, $towns);
   my $raw_salary = int(
     ( $country_income * $player->contribution / $total_player_contribution_of_country )
     + ( $player->contribution * 1.3 )
@@ -52,9 +68,10 @@ sub ($class, $player, $total_player_contribution_of_country) {
   $salary;
 };
 
-install_method _calc_country_rice_income => InstanceOf[PlayerDTO], Int, sub ($class, $player) {
-  my $db = TextDatabase->database;
-  my $towns = $db->get_collection('towns')->fetch_all_rows();
+install_method _calc_country_rice_income => [ 
+  InstanceOf[PlayerDTO],
+  ArrayRef[ InstanceOf[TownDTO] ]
+], Int, sub ($class, $player, $towns) {
   sum0 map { int $_->farm * 8 * $_->farmer / 10000 }
     grep { $_->country_id == $player->country_id } @$towns;
 };
