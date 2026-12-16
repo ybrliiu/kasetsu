@@ -42,7 +42,7 @@ subtest 'ゲームの更新時刻を迎えていない場合は何もしない' 
   my $game_date = $game_date_file->fetch_row();
   is $game_date->month, 3, '更新処理は進まないので月もそのまま';
 
-  $game_date_file->remove();
+  $game_date_file->delete();
 };
 
 subtest 'ゲームの更新時刻を迎えている場合' => sub {
@@ -58,7 +58,7 @@ subtest 'ゲームの更新時刻を迎えている場合' => sub {
   is $game_date->month, 3, '月が進む';
   is $game_date->month_end_at, $unix_time + IndexIni->UPDATE_TIME_PER_TURN, '更新時刻が進む';
 
-  $game_date_file->remove();
+  $game_date_file->delete();
 };
 
 subtest 'ゲーム開始直後の場合' => sub {
@@ -90,7 +90,7 @@ subtest 'ゲーム開始直後の場合' => sub {
 
   is $updater_mock->sub_tracking->{_fluctuate_towns_price}->@*, 1, '1月の更新なので町の相場変動処理が行われる';
 
-  $game_date_file->remove();
+  $game_date_file->delete();
 };
 
 subtest 'プレイヤー更新ログが有効な場合' => sub {
@@ -113,7 +113,7 @@ subtest 'プレイヤー更新ログが有効な場合' => sub {
     '更新ログが残る'
   );
 
-  $game_date_file->remove();
+  $game_date_file->delete();
 };
 
 done_testing;

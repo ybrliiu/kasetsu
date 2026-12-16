@@ -79,7 +79,7 @@ sub delete_row_by_index {
   my ($self, $index) = $c->(@_);
 
   my $rows = $self->fetch_all_rows();
-  splice(@$rows, $index, 1) or die 'The index row doe not exists.';
+  splice(@$rows, $index, 1) or die 'The index row does not exists.';
   $self->store_all_rows($rows);
 }
 

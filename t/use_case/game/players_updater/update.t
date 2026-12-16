@@ -18,10 +18,12 @@ use File::Spec;
 # 給料の計算, 昇格処理, 国ごとの貢献値の合計, コマンド実行対象の判定はそれぞれの単体テストで確認しているため,
 # ここでは update がそれらをどう呼び出し, 結果をどう扱うかを確認する
 
-my ($db, $_temp_files) = DatabaseBuilder->build([qw( players towns game_date player_logs )]);
+my ($db, $_temp_files) = DatabaseBuilder->build([qw( players towns game_date player_logs player_commands game_log )]);
 my $players_dir = $db->get_collection('players');
 my $game_date_file = $db->get_collection('game_date');
 my $player_logs_dir = $db->get_collection('player_logs');
+my $player_commands_dir = $db->get_collection('player_commands');
+my $game_log_file = $db->get_collection('game_log');
 my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] );
 
 # 本番のロックディレクトリを使わないよう, 一時ディレクトリの中でロックする
@@ -75,13 +77,16 @@ my sub setup ($month) {
     }));
     # ログファイルが存在しないと追記できないため空のファイルを用意する
     $player_logs_dir->file_of_id($id)->touch();
+    $player_commands_dir->file_of_id($id)->touch();
   }
 }
 
 my sub teardown () {
-  $_->remove() for $players_dir->all_exists_files()->@*;
-  $_->remove() for $player_logs_dir->all_exists_files()->@*;
-  $game_date_file->remove();
+  $_->delete() for $players_dir->all_exists_files()->@*;
+  $_->delete() for $player_logs_dir->all_exists_files()->@*;
+  $_->delete() for $player_commands_dir->all_exists_files()->@*;
+  $game_log_file->store_all_rows([]);
+  $game_date_file->delete();
 }
 
 my sub fetch_player ($id) {
@@ -172,6 +177,34 @@ subtest 'コマンド実行対象のプレイヤーのみ command_execute_at が
 
   is fetch_player($_)->command_execute_at, $executable_at + $update_time, $_ for qw( a b c );
   is fetch_player('z')->command_execute_at, $month_end_at, '対象外のプレイヤーは変わらない';
+
+  teardown();
+};
+
+subtest '放置プレイヤーの削除' => sub {
+  my $max_idle_turn = IndexIni->MAX_IDLE_TURN;
+
+  my sub set_idle_turns ($id, $idle_turns) {
+    my $player = fetch_player($id);
+    $player->name("name_$id");
+    $player->idle_turns($idle_turns);
+    $players_dir->file_of_id($id)->store_row($player);
+  }
+
+  setup(3);
+  set_idle_turns(a => $max_idle_turn + 1);
+  set_idle_turns(b => $max_idle_turn);
+  # コマンド実行対象外
+  set_idle_turns(z => $max_idle_turn + 1);
+
+  ok lives { PlayersUpdater->update($time) }, '例外が発生しない' or note $@;
+
+  ok !$players_dir->file_of_id('a')->is_exists, '放置ターン数が最大値を超えたプレイヤーは削除される';
+  ok $players_dir->file_of_id('b')->is_exists, '最大値ちょうどのプレイヤーは削除されない';
+  ok $players_dir->file_of_id('z')->is_exists, 'コマンド実行対象外のプレイヤーは最大値を超えていても削除されない';
+  is [ map { $_->line } $game_log_file->fetch_all_rows()->@* ], [
+    match qr/^\[放置\]：name_aは削除されました。/,
+  ], '削除されたプレイヤーのログのみ残る';
 
   teardown();
 };

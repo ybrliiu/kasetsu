@@ -33,7 +33,7 @@ my $file = File->new(
 );
 
 ok $file->is_exists;
-ok $file->remove;
+ok $file->delete;
 ok !$file->is_exists;
 ok $file->touch;
 ok $file->is_exists;

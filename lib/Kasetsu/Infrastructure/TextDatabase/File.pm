@@ -50,7 +50,7 @@ sub is_exists {
   -e $self->path;
 }
 
-sub remove {
+sub delete {
   my $self = shift;
   unlink $self->path or die $!;
 }

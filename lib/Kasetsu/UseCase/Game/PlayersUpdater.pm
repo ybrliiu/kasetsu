@@ -16,6 +16,7 @@ use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
 use Time::Piece;
 use File::Spec;
 use Kasetsu::Home qw( detect_home_dir );
+use Kasetsu::UseCase::Core::Logger qw( log_game );
 
 install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
 
@@ -79,7 +80,13 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
 
       # コマンドデータオープン
       # 各コマンドの実行
-      # 放置ターンを超えてるユーザを削除
+
+      if ( $player->idle_turns > IndexIni->MAX_IDLE_TURN ) {
+        $class->_delete_idle_player($player);
+        log_game("[放置]：@{[ $player->name ]}は削除されました。", $time);
+        next;
+      }
+
       # 兵士への米支払い + 脱走処理
       # 各能力の上昇処理
       # プレイヤー更新ログへの記録
@@ -116,6 +123,16 @@ install_method _filter_command_executable_player_files => +{
     }
     @$players_and_files;
   return \@executable_player_files;
+};
+
+install_method _delete_idle_player => InstanceOf[PlayerDTO], Any, sub ($class, $player) {
+  my $db = TextDatabase->database;
+  my $player_file = $db->get_collection('players')->file_of_id($player->id);
+  $player_file->delete();
+  my $player_log_file = $db->get_collection('player_logs')->file_of_id($player->id);
+  $player_log_file->delete();
+  my $player_command_file = $db->get_collection('player_commands')->file_of_id($player->id);
+  $player_command_file->delete();
 };
 
 1;
