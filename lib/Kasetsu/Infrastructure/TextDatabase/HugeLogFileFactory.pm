@@ -15,7 +15,7 @@ sub create {
     path   => Str,
   );
   my ($record, $path) = $c->(@_)->@{qw( record path )};
-  MultipleRowsFile->new(
+  HugeLogFile->new(
     path   => $path,
     record => $record,
   );

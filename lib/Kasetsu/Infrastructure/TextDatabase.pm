@@ -196,7 +196,7 @@ multiple_rows_file countries_appeal_messages => collection {
 
 # 建国リスト
 multiple_rows_file founded_countries => collection {
-  path $INDEX_INI->{COUNTRY_MES};
+  path $INDEX_INI->{COUNTRY_NO_LIST};
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::FoundedCountry';
     attribute index => ( is => 'ro', isa => Int );

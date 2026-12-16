@@ -17,8 +17,8 @@ my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] )
 my $time = Time::Piece->strptime('2026-12-12 10:20:30', '%Y-%m-%d %H:%M:%S');
 
 my sub create_logger ($player_id) {
-  # ログファイルが存在しないと追記できないため空のファイルを用意する
-  $player_logs_dir->file_of_id($player_id)->touch();
+  # 追記にはログファイルが必要. 前の subtest のログが残らないように毎回空にする
+  $player_logs_dir->file_of_id($player_id)->store_all_rows([]);
 
   PlayerLogger->new(
     player    => PlayerDTO->new(id => $player_id),

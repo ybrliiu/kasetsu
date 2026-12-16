@@ -8,6 +8,8 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase::File::Decoder';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::File::Encoder';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::File::SaveDataWithCompatibleFileLock';
 
+use Path::Tiny ();
+
 has decoder => (
   is      => 'ro',
   isa     => InstanceOf[Decoder],
@@ -40,8 +42,7 @@ has data_saver => (
 
 sub touch {
   my $self = shift;
-  open my $fh, '>', $self->path or die $!;
-  $fh->close();
+  Path::Tiny::path($self->path)->touch();
 }
 
 sub is_exists {

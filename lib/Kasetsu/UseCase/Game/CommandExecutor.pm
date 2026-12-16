@@ -14,7 +14,7 @@ use Time::Piece;
 install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], Any, sub ($class, $player, $player_logger) {
   my $db = TextDatabase->database;
   my $player_command_file = $db->get_collection('player_commands')->file_of_id($player->id);
-  my @player_commands = $player_command_file->fetch_all_rows();
+  my @player_commands = $player_command_file->fetch_all_rows()->@*;
   my $player_command_dto = shift @player_commands;
   push @player_commands, PlayerCommandDTO->new(command_id => 0);
   $player_command_file->store_all_rows(\@player_commands);
@@ -22,7 +22,7 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
   # CommandFile を新しく作る?
 
   my $pdb = PerlFileDatabase->database;
-  my $command_dto = $pdb->get_collection('commands')->get_row($player_command_dto->command_id);
+  my $command_dto = $pdb->get_file('commands')->get_row($player_command_dto->command_id);
   die 'コマンドデータが存在しません' unless defined $command_dto;
 
   my $command_class = +{
@@ -31,7 +31,7 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
     # 2 => ,
     # 3 => ,
     # 8 => Rice
-  }->{ $command_dto->id };
+  }->{ $command_dto->index };
   $command_class->new(
     command_dto   => $command_dto,
     player        => $player,
