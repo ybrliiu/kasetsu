@@ -39,13 +39,13 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
         $class->_calc_total_player_contribution_of_countries(\@players);
     }
 
-    my $command_executable_players_and_files = $class->_filter_command_executable_players_and_files({
+    my $command_executable_player_files = $class->_filter_command_executable_player_files({
       players_and_files => \@players_and_files,
       time => $time,
       game_date => $game_date,
     });
-    for my $player_and_file (@$command_executable_players_and_files) {
-      my ($player, $player_file) = @$player_and_file;
+    for my $player_file (@$command_executable_player_files) {
+      my $player = $player_file->fetch_row();
       my $player_logger = PlayerLogger->new(
         player    => $player,
         game_date => $game_date,
@@ -92,20 +92,21 @@ install_method _calc_total_player_contribution_of_countries => ArrayRef[ Instanc
   \%total_player_contribution_of_country_id;
 };
 
-install_method _filter_command_executable_players_and_files => +{
+install_method _filter_command_executable_player_files => +{
   players_and_files => ArrayRef[ Tuple[ InstanceOf[PlayerDTO], InstanceOf[SingleRowFile] ] ],
   time => InstanceOf['Time::Piece'],
   game_date => InstanceOf[GameDateDTO],
-}, ArrayRef[ Tuple[ InstanceOf[PlayerDTO], InstanceOf[SingleRowFile] ] ], sub ($class, $args) {
+}, ArrayRef[ InstanceOf[SingleRowFile] ], sub ($class, $args) {
   my ($players_and_files, $time, $game_date) = @$args{qw( players_and_files time game_date )};
-  my @executable_player_and_files =
+  my @executable_player_files =
+    map { $_->[1] }
     grep {
       my $player = $_->[0];
       $player->command_execute_at < $game_date->month_end_at
         && $player->command_execute_at + IndexIni->UPDATE_TIME_PER_TURN < $time->epoch
     }
     @$players_and_files;
-  return \@executable_player_and_files;
+  return \@executable_player_files;
 };
 
 1;

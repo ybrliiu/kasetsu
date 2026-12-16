@@ -43,6 +43,29 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
 
 __END__
 
+- player のデータは毎回ループごとに読み取るべき 相手プレイヤーのデータを更新するコマンドがある場合, ループ内で player を更新してしまうと相手プレイヤーのデータが古いままになってしまう
+- ロジックとファイルの読み書きを分離できていない箇所を分離する(ログ以外) SalaryReceiver と _increment_months_after_establish_of_countries が該当
+- ロジックとファイルの読み書き分離のルールを architecture.md に追記する
+- コマンドの実装は まずコマンド向けにファイルを読み書きする処理と, 純粋にデータ操作のみの処理を分離して作成すると良さそう
+
+package Kasetsu::UseCase::Game::Command::Role;
+requires qw( execute );
+
+package Kasetsu::UseCase::Game::Command::Idle;
+
+package Kasetsu::UseCase::Game::Command::ActiveRole;
+use Kasetsu::Base;
+use Mouse;
+
+install_method execute => [], Any, sub ($self) {
+  $self->fetch();
+  $self->apply_effect();
+  $self->store();
+};
+
+requires qw( fetch apply_effect store );
+
+
 1. [ ] player_commands から先頭のデータを shift して読み取り, 空のコマンドデータをpush (ここは後々Coreに移してもいいかも)
 2. [ ] command id に対応する処理を呼び出し
 Game::Command:: 以下に作成 共通モジュールつくって requires_country, cost をチェックして実行 has command_dto method execute

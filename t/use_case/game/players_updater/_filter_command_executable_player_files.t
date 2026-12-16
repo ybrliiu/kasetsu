@@ -24,23 +24,22 @@ my sub create_player_and_file ($id, $command_execute_at) {
   ];
 }
 
-my sub filter ($players_and_files, $time) {
-  my $result = PlayersUpdater->_filter_command_executable_players_and_files({
-    players_and_files => $players_and_files,
-    time => $time,
-    game_date => $game_date,
-  });
-  [ map { $_->[0]->id } @$result ];
-}
-
 subtest '月の更新時刻より前かつ, 1ターン分の時間が経過しているプレイヤーが対象' => sub {
   my @players_and_files = (
     create_player_and_file(a => $month_end_at - 1),
     create_player_and_file(b => $month_end_at),
     create_player_and_file(c => $month_end_at + 1),
   );
+  my $player_files = PlayersUpdater->_filter_command_executable_player_files({
+    players_and_files => \@players_and_files,
+    time              => Time::Piece->new($now),
+    game_date         => $game_date,
+  });
 
-  is filter(\@players_and_files, Time::Piece->new($now)), [qw( a )], '月の更新時刻以降のプレイヤーは除外';
+  is [ map { $_->path } @$player_files ], array {
+    item 0 => match qr/a\.cgi/;
+    end;
+  }, '月の更新時刻以降のプレイヤーは除外';
 };
 
 subtest '1ターン分の時間が経過していないプレイヤーは除外' => sub {
@@ -50,8 +49,16 @@ subtest '1ターン分の時間が経過していないプレイヤーは除外'
     create_player_and_file(b => $time - $update_time),
     create_player_and_file(c => $time - $update_time + 1),
   );
+  my $player_files = PlayersUpdater->_filter_command_executable_player_files({
+    players_and_files => \@players_and_files,
+    time              => Time::Piece->new($time),
+    game_date         => $game_date,
+  });
 
-  is filter(\@players_and_files, Time::Piece->new($time)), [qw( a )], 'ちょうど1ターン分の場合も除外';
+  is [ map { $_->path } @$player_files ], array {
+    item 0 => match qr/a\.cgi/;
+    end;
+  }, 'ちょうど1ターン分の場合も除外';
 };
 
 done_testing;

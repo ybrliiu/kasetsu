@@ -9,7 +9,7 @@ use Encode qw( encode_utf8 decode_utf8 );
 
 sub fetch_row {
   my $self = shift;
-  open my $fh, '<', $self->path or die $!;
+  open my $fh, '<', $self->path or die $! . $self->path;
   my $line = <$fh>;
   die 'ファイルが空です' if !defined $line;
 
