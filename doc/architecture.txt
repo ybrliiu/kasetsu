@@ -46,7 +46,6 @@ Kasetsu::Controller::Cron::
 Read系の処理では Infrastructure 層からデータを取得しそのデータを Controller にそのまま返す。
 Write系の処理では Infrastructure 層から取得したデータをドメイン用に変換してビジネスロジックを実行する。
 
-
 ```
 Kasetsu::UseCase::Visitor - ユーザーでなくても見れるページのロジック, 単なるウェブページの訪問者が閲覧できるページのロジック
 Kasetsu::UseCase::Register - 登録, 建国処理 登録済みのユーザーとはアクターが違うと考え分割
@@ -56,6 +55,43 @@ Kasetsu::UseCase::Admin - 管理機能(これもさらに機能がわかれる�
 Kasetsu::UseCase::History - ゲームの記録をするため(史記など)のロジック
 Kasetsu::UseCase::Debug - デバッグ機能
 Kasetsu::UseCase::Core - アクターによって振る舞いが変化しない機能だったり、各アクターと共有したい振る舞いを集める場所
+```
+
+UseCase層の処理を書く場合, ファイル操作を行う処理とドメインロジックは分離すること。
+例えばHogeService というクラスでファイルread/writeの処理を書き, readで読み込んでオブジェクトに変換したデータに対する操作(=ドメインロジック)はHogeService::Domain というクラスに書くなど。
+ドメインロジックが短い場合はベタ書き許容だが最低3行を超えるならメソッドレベルで良いので分けること。
+仕組みでドメインロジックの分離は強制しないのでここは実装者の手腕に依存してしまいます。頑張って判断して書いてください
+
+例
+```perl
+package Kasetsu::UseCase::Player::HogeService;
+use aliased 'Kasetsu::UseCase::Player::HogeService::Domain';
+
+install_method exec => [], Any, sub ($class) {
+  my $db = TextDataBase->database;
+  my $town_file = $db->get_collection('town');
+  my $towns = $towns_file->fetch_all_rows();
+  Domain->apply_effects($towns);
+  $towns_file->store_all_rows($towns);
+};
+```
+
+```perl
+package Kasetsu::UseCase::Player::HogeService;
+
+install_method exec => [], Any, sub ($class) {
+  my $db = TextDataBase->database;
+  my $town_file = $db->get_collection('town');
+  my $towns = $towns_file->fetch_all_rows();
+  $class->_logic($towns);
+  $towns_file->store_all_rows($towns);
+};
+
+install_method _logic => ArrayRef[InstanceOf[TownDTO], Any, sub ($class, $towns) {
+  for my $town (@$towns) {
+    ...
+  }
+};
 ```
 
 ### Infrastructure

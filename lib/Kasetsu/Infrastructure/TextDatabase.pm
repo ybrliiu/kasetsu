@@ -42,7 +42,7 @@ directory players => collection {
         column soldier_id => ( is => 'rw', isa => Int );
       },
     );
-    column delete_turn        => ( is => 'rw', isa => Int );
+    column idle_turns         => ( is => 'rw', isa => Int );
     column town_index         => ( is => 'rw', isa => Int );
     column _unknown           => ( is => 'ro', isa => Any );
     column host               => ( is => 'rw', isa => Str );
@@ -237,22 +237,22 @@ for my $pair (
     record {
       dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
       attribute index => ( is => 'ro', isa => Int );
-      column name         => ( is => 'ro', isa => Str );
-      column country_id   => ( is => 'rw', isa => Str );
-      column farmer       => ( is => 'rw', isa => Int );
-      column farm         => ( is => 'rw', isa => Int );
-      column business     => ( is => 'rw', isa => Int );
-      column wall         => ( is => 'rw', isa => Int );
-      column farm_max     => ( is => 'rw', isa => Int );
-      column business_max => ( is => 'rw', isa => Int );
-      column wall_max     => ( is => 'rw', isa => Int );
-      column loyalty      => ( is => 'rw', isa => Int );
-      column x            => ( is => 'ro', isa => Int );
-      column y            => ( is => 'ro', isa => Int );
-      column price        => ( is => 'rw', isa => Num );
-      column wall_power   => ( is => 'rw', isa => Int );
-      column technology   => ( is => 'rw', isa => Int );
-      column farmer_max   => ( is => 'rw', isa => Int );
+      column name            => ( is => 'ro', isa => Str );
+      column country_id      => ( is => 'rw', isa => Str );
+      column farmer          => ( is => 'rw', isa => Int );
+      column farm            => ( is => 'rw', isa => Int );
+      column business        => ( is => 'rw', isa => Int );
+      column wall            => ( is => 'rw', isa => Int );
+      column farm_max        => ( is => 'rw', isa => Int );
+      column business_max    => ( is => 'rw', isa => Int );
+      column wall_max        => ( is => 'rw', isa => Int );
+      column loyalty         => ( is => 'rw', isa => Int );
+      column x               => ( is => 'ro', isa => Int );
+      column y               => ( is => 'ro', isa => Int );
+      column price           => ( is => 'rw', isa => Num );
+      column wall_durability => ( is => 'rw', isa => Int );
+      column technology      => ( is => 'rw', isa => Int );
+      column farmer_max      => ( is => 'rw', isa => Int );
       # 隣接都市のID
       # このデータがなくでも座標から都市間の距離求めて移動できる都市を判定できるので不要にできる
       column next_town_index_0 => ( is => 'ro', isa => Int );

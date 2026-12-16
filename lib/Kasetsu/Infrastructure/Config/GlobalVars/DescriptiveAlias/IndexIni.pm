@@ -25,6 +25,9 @@ sub RANKS { $INDEX_INI->{LANK_LIST} }
 # ロックファイル
 sub PLAYERS_UPDATER_LOCK_DIR { $INDEX_INI->{lockfile2} }
 
+# 放置可能な最大ターン数 これを超えると自動削除
+sub MAX_IDLE_TURN { $INDEX_INI->{DEL_TURN} }
+
 1;
 
 __END__

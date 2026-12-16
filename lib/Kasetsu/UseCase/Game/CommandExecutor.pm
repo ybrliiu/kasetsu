@@ -13,24 +13,38 @@ use Time::Piece;
 
 install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], Any, sub ($class, $player, $player_logger) {
   my $db = TextDatabase->database;
+
+  # store_all_rows が LogFile から使えるの違和感がある file_type: CommandFile を新しく作るのもありかも
   my $player_command_file = $db->get_collection('player_commands')->file_of_id($player->id);
   my @player_commands = $player_command_file->fetch_all_rows()->@*;
-  my $player_command_dto = shift @player_commands;
+  my $exec_player_command = shift @player_commands;
   push @player_commands, PlayerCommandDTO->new(command_id => 0);
   $player_command_file->store_all_rows(\@player_commands);
-  # store_all_rows が LogFile から使えるの違和感がある
-  # CommandFile を新しく作る?
 
   my $pdb = PerlFileDatabase->database;
-  my $command_dto = $pdb->get_file('commands')->get_row($player_command_dto->command_id);
+  my $command_dto = $pdb->get_file('commands')->get_row($exec_player_command->command_id);
   die 'コマンドデータが存在しません' unless defined $command_dto;
 
   my $command_class = +{
     # 0 => None,
-    # 1 => FarmDevelopment,
-    # 2 => ,
-    # 3 => ,
-    # 8 => Rice
+    # 1 => DevelopFarm,
+    # 2 => DevelopBusiness,
+    # 3 => ReinforceWall,
+    # 8 => DistributeRice,
+    # 10 => Conscript,
+    # 11 => TrainSoldiers,
+    # 12 => Garrison,
+    # 18 => Invade,
+    # 19 => TradeRice,
+    # 20 => Move,
+    # 21 => JoinCountry,
+    # 22 => BuyWeapon,
+    # 23 => BuyBook,
+    # 25 => RecruitPlayer,
+    # 27 => AbilityImprovement,
+    # 28 => AssembleUnit,
+    # 29 => DevelopTechnology,
+    # 30 => ReinforceWallDurability,
   }->{ $command_dto->index };
   $command_class->new(
     command_dto   => $command_dto,
@@ -43,27 +57,16 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
 
 __END__
 
-- ロジックとファイルの読み書きを分離できていない箇所を分離する(ログ以外) SalaryReceiver と _increment_months_after_establish_of_countries が該当
-- ロジックとファイルの読み書き分離のルールを architecture.md に追記する
-- コマンドの実装は まずコマンド向けにファイルを読み書きする処理と, 純粋にデータ操作のみの処理を分離して作成すると良さそう
-
-package Kasetsu::UseCase::Game::Command::Role;
-requires qw( execute );
-
-package Kasetsu::UseCase::Game::Command::Idle;
-
-package Kasetsu::UseCase::Game::Command::ActiveRole;
-use Kasetsu::Base;
-use Mouse;
-
-install_method execute => [], Any, sub ($self) {
-  $self->fetch();
-  $self->apply_effect();
-  $self->store();
-};
-
-requires qw( fetch apply_effect store );
-
+各コマンド実装中
+- [ ] Command の index と id の扱い どうするか Countryも
+  - 結局 idから引きたい画面は多そう 一旦 UseCase::Core::Commands::GetRowOfId あたりに関数を置いて利用するか... store はid不要なはず
+  - Commandデータにidを追加
+  - Countryも同様に
+- [ ] Command実行用Playerの作成が必要
+  + weapon
+  + book
+  + ability?
+- [ ] 放置プレイヤー削除処理はPlayersUpdaterにおまかせ
 
 1. [ ] player_commands から先頭のデータを shift して読み取り, 空のコマンドデータをpush (ここは後々Coreに移してもいいかも)
 2. [ ] command id に対応する処理を呼び出し

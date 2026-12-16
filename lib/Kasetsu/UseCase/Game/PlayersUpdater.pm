@@ -79,6 +79,7 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
 
       # コマンドデータオープン
       # 各コマンドの実行
+      # 放置ターンを超えてるユーザを削除
       # 兵士への米支払い + 脱走処理
       # 各能力の上昇処理
       # プレイヤー更新ログへの記録
