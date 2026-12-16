@@ -22,7 +22,9 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
   $player_command_file->store_all_rows(\@player_commands);
 
   my $pdb = PerlFileDatabase->database;
-  my $command_dto = $pdb->get_file('commands')->get_row($exec_player_command->command_id);
+  my $command_dto =
+    grep { $_->id == $exec_player_command->command_id }
+    $pdb->get_file('commands')->get_all_rows();
   die 'コマンドデータが存在しません' unless defined $command_dto;
 
   my $command_class = +{
@@ -58,10 +60,6 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
 __END__
 
 各コマンド実装中
-- [ ] Command の index と id の扱い どうするか Countryも
-  - 結局 idから引きたい画面は多そう 一旦 UseCase::Core::Commands::GetRowOfId あたりに関数を置いて利用するか... store はid不要なはず
-  - Commandデータにidを追加
-  - Countryも同様に
 - [ ] Command実行用Playerの作成が必要
   + weapon
   + book

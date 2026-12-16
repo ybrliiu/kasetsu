@@ -9,6 +9,7 @@ file {
   record {
     dto_class 'Kasetsu::Infrastructure::PerlFileDatabase::DTO::Command';
     attribute index => Int;
+    column id                           => Int;
     column name_ja                      => Str;
     column requires_own_town_to_execute => Bool;
     column money_cost                   => Int;

@@ -1,4 +1,4 @@
-package Kasetsu::UseCase::Game::Command::FarmDevelopment;
+package Kasetsu::UseCase::Game::Command::DevelopFarm;
 use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
