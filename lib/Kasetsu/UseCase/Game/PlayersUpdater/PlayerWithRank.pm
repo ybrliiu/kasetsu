@@ -12,7 +12,7 @@ has player => (
   required => 1,
 );
 
-with 'Kasetsu::UseCase::Core::Player::Rank';
+with 'Kasetsu::UseCase::Core::Player::WithRankRole';
 
 install_method calc_max_salary => [], Int, sub ($self) {
   1000 + $self->rank_num() * 150;

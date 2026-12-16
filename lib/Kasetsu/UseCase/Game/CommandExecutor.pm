@@ -64,7 +64,12 @@ __END__
   + weapon
   + book
   + ability?
-- [ ] 放置プレイヤー削除処理はPlayersUpdaterにおまかせ
+
+Game::CommandExecutor::Player
+Core::Player::WithWeaponRole
+Core::Player::WithBookRole
+Core::Player::WithAbilityRole
+Core::Player::WithAbilityRole::Ability
 
 1. [ ] player_commands から先頭のデータを shift して読み取り, 空のコマンドデータをpush (ここは後々Coreに移してもいいかも)
 2. [ ] command id に対応する処理を呼び出し

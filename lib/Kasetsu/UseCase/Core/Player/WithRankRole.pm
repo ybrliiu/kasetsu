@@ -1,4 +1,4 @@
-package Kasetsu::UseCase::Core::Player::Rank;
+package Kasetsu::UseCase::Core::Player::WithRankRole;
 use Kasetsu::Base;
 use Mouse::Role;
 use namespace::autoclean;
