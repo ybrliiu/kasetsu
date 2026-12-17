@@ -5,7 +5,7 @@ use Kasetsu::Infrastructure::PerlFileDatabase::Declare;
 # コマンド一覧 ini_file/com_list.ini では管理し辛いので移行
 file {
   name 'commands';
-  path './script/ini_file/commands.pl';
+  path './config/commands.pl';
   record {
     dto_class 'Kasetsu::Infrastructure::PerlFileDatabase::DTO::Command';
     attribute index => Int;

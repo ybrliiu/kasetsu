@@ -6,6 +6,7 @@ use namespace::autoclean;
 with qw(
   Kasetsu::UseCase::Core::Player::WithWeaponRole
   Kasetsu::UseCase::Core::Player::WithBookRole
+  Kasetsu::UseCase::Core::Player::WithTownRole
 );
 
 use Kasetsu::Infrastructure::TextDatabase;

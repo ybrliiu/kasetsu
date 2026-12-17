@@ -67,7 +67,7 @@ directory player_logs => collection {
 directory player_commands => collection {
   path './charalog/command';
   file {
-    type 'log';
+    type 'multiple_rows';
     max_lines $INDEX_INI->{MAX_COM};
   };
   record {

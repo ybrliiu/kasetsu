@@ -7,7 +7,7 @@
     rice_cost => 0,
     category => 'なし',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 1,
@@ -17,7 +17,7 @@
     rice_cost => 0,
     category => '内政',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 2,
@@ -27,7 +27,7 @@
     rice_cost => 0,
     category => '内政',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 3,
@@ -37,7 +37,7 @@
     rice_cost => 0,
     category => '内政',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 8,
@@ -47,7 +47,7 @@
     rice_cost => 50,
     category => '内政',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 10,
@@ -57,7 +57,7 @@
     rice_cost => 0,
     category => '軍事',
     requires_extra_on_input => 1,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 11,
@@ -67,7 +67,7 @@
     rice_cost => 0,
     category => '軍事',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 12,
@@ -77,7 +77,7 @@
     rice_cost => 0,
     category => '軍事',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 18,
@@ -87,7 +87,7 @@
     rice_cost => 0,
     category => '軍事',
     requires_extra_on_input => 1,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 19,
@@ -97,7 +97,7 @@
     rice_cost => 0,
     category => '商人',
     requires_extra_on_input => 1,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 20,
@@ -107,7 +107,7 @@
     rice_cost => 0,
     category => '移動',
     requires_extra_on_input => 1,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 21,
@@ -117,7 +117,7 @@
     rice_cost => 0,
     category => '移動',
     requires_extra_on_input => 1,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 22,
@@ -127,7 +127,7 @@
     rice_cost => 0,
     category => '商人',
     requires_extra_on_input => 1,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 23,
@@ -137,7 +137,7 @@
     rice_cost => 0,
     category => '商人',
     requires_extra_on_input => 1,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 25,
@@ -147,7 +147,7 @@
     rice_cost => 0,
     category => '諜略',
     requires_extra_on_input => 1,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 27,
@@ -157,7 +157,7 @@
     rice_cost => 0,
     category => '鍛錬',
     requires_extra_on_input => 1,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 28,
@@ -167,7 +167,7 @@
     rice_cost => 0,
     category => '移動',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 1,
+    requires_unlock_to_execute => 1,
   },
   +{
     id => 29,
@@ -177,7 +177,7 @@
     rice_cost => 0,
     category => '内政',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
   +{
     id => 30,
@@ -187,6 +187,6 @@
     rice_cost => 0,
     category => '内政',
     requires_extra_on_input => 0,
-    requires_unlock_to_input => 0,
+    requires_unlock_to_execute => 0,
   },
 ];

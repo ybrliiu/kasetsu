@@ -4,14 +4,10 @@ use Mouse::Role;
 use namespace::autoclean;
 
 use Kasetsu::Infrastructure::TextDatabase;
-use aliased 'Kasetsu::Infrastructure::TextDatabase::MultipleRowsFile';
 use constant CommandDTO => 'Kasetsu::Infrastructure::PerlFileDatabase::DTO::Command';
-use constant TownDTO    => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 
 use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player' => 'CommandExecutorPlayer';
 use constant PlayerLogger => 'Kasetsu::UseCase::Game::PlayerLogger';
-
-use List::Util qw( first );
 
 requires qw( apply_effect ); # store も定義されているなら呼び出される
 
@@ -31,29 +27,6 @@ has player_logger => (
   is       => 'ro',
   isa      => InstanceOf[PlayerLogger],
   required => 1,
-);
-
-has towns_file => (
-  is      => 'ro',
-  isa     => InstanceOf[MultipleRowsFile],
-  lazy    => 1,
-  builder => sub ($self) { TextDatabase->database->get_collection('towns') },
-);
-
-has towns => (
-  is      => 'ro',
-  isa     => ArrayRef[InstanceOf[TownDTO]],
-  lazy    => 1,
-  builder => sub ($self) { $self->towns_file->fetch_all_rows() },
-);
-
-has player_town => (
-  is      => 'ro',
-  isa     => Maybe[InstanceOf[TownDTO]],
-  lazy    => 1,
-  builder => sub ($self) {
-    first { $_->index == $self->player->town_index } $self->towns->@*;
-  },
 );
 
 install_method execute => [], Any, sub ($self) {
@@ -80,7 +53,7 @@ install_method try_execute => [], Maybe[Str], sub ($self) {
   if ( $command->rice_cost > 0 && $self->player->rice < $command->rice_cost ) {
     return "米不足で実行できませんでした。";
   }
-  if ( $command->requires_own_town_to_execute && $self->player_town->country_id != $self->player->country_id ) {
+  if ( $command->requires_own_town_to_execute && $self->player->town->country_id != $self->player->country_id ) {
     return "自国ではありません。";
   }
   return undef;

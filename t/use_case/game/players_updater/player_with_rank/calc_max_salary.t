@@ -14,7 +14,7 @@ my $max_rank_num = $ranks->$#*;
 
 my sub max_salary_of ($rank_points) {
   PlayerWithRank->new(
-    player => PlayerDTO->new(rank_points => $rank_points),
+    dto => PlayerDTO->new(rank_points => $rank_points),
     ranks => $ranks,
     points_to_next_rank => $points_to_next_rank,
   )->calc_max_salary();

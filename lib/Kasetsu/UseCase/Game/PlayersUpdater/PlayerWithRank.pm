@@ -5,7 +5,7 @@ use namespace::autoclean;
 
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
-has player => (
+has dto => (
   is => 'ro',
   isa => InstanceOf[PlayerDTO],
   handles => [qw( rank_points )],

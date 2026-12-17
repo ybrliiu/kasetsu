@@ -19,7 +19,7 @@ install_method try_rank_up => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] 
   if ( $earned_contribution_since_rank_up >= IndexIni->POINTS_TO_NEXT_RANK ) {
     my $growth_ability_name = $class->_ability_grow_with_rank_up($player);
     my $player_with_rank = PlayerWithRank->new(
-      player              => $player,
+      dto                 => $player,
       ranks               => IndexIni->RANKS,
       points_to_next_rank => IndexIni->POINTS_TO_NEXT_RANK,
     );

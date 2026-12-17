@@ -3,13 +3,15 @@ use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 
+use aliased 'Kasetsu::Infrastructure::TextDatabase';
+
 with 'Kasetsu::UseCase::Game::Command::Role';
 
 use List::Util qw( min );
 
 BEGIN {
   install_method apply_effect => [], Any, sub ($self) {
-    my ($town, $player) = ($self->player_town, $self->player);
+    my ($town, $player) = ($self->player->town, $self->player);
   
     my $increase_raw = int(
       ( $player->intellect + $player->book->power ) / 20
@@ -26,7 +28,7 @@ BEGIN {
 }
 
 install_method store => [], Any, sub ($self) {
-  $self->towns_file->store_row($self->player_town);
+  TextDatabase->database->get_collection('towns')->store_row($self->player->town);
 };
 
 __PACKAGE__->meta->make_immutable;

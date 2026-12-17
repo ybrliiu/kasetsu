@@ -27,7 +27,7 @@ sub ($class, $args) {
     + ( $player->contribution * 1.3 )
   );
   my $max_salary = PlayerWithRank->new(
-    player => $player,
+    dto => $player,
     ranks => IndexIni->RANKS,
     points_to_next_rank => IndexIni->POINTS_TO_NEXT_RANK,
   )->calc_max_salary();
@@ -59,7 +59,7 @@ sub ($class, $args) {
     + ( $player->contribution * 1.3 )
   );
   my $max_salary = PlayerWithRank->new(
-    player => $player,
+    dto => $player,
     ranks => IndexIni->RANKS,
     points_to_next_rank => IndexIni->POINTS_TO_NEXT_RANK,
   )->calc_max_salary();

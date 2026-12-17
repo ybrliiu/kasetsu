@@ -16,24 +16,11 @@ use Time::Piece;
 use List::Util qw( first );
 
 install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], Any, sub ($class, $player, $player_logger) {
-  my $db = TextDatabase->database;
-
-  # store_all_rows が LogFile から使えるの違和感がある file_type: CommandFile を新しく作るのもありかも
-  my $player_command_file = $db->get_collection('player_commands')->file_of_id($player->id);
-  my @player_commands = $player_command_file->fetch_all_rows()->@*;
-  my $exec_player_command = shift @player_commands;
-  push @player_commands, PlayerCommandDTO->new(
-    command_id => 0,
-    map { $_ => '' } qw( description entered_at extra_1 extra_2 extra_3 extra_4 )
-  );
-  $player_command_file->store_all_rows(\@player_commands);
-
-  my $pdb = PerlFileDatabase->database;
+  my $exec_player_command = $class->_shift_player_command($player);
   my $command_dto =
-    first { $_->id == $exec_player_command->command_id }
-    $pdb->get_file('commands')->get_all_rows()->@*;
+    first { $_->id == $exec_player_command->command_id || 0 }
+    PerlFileDatabase->database->get_file('commands')->get_all_rows()->@*;
   die 'コマンドデータが存在しません' unless defined $command_dto;
-
   my $command_class = +{
     1 => DevelopFarm,
     # 2 => DevelopBusiness,
@@ -59,12 +46,14 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
     $player_logger->log_with_month("何も実行しませんでした。");
     return;
   }
-
-  my $command_executor_player = CommandExecutorPlayer->new(dto => $player);
+  my $command_executor_player = CommandExecutorPlayer->new(
+    dto   => $player,
+    towns => TextDatabase->database->get_collection('towns')->fetch_all_rows(),
+  );
   $command_class->new(
     command_dto   => $command_dto,
     player        => $command_executor_player,
-    player_logger => $player_logger
+    player_logger => $player_logger,
   )->execute();
 
   my $growth_ability_name_and_values = $command_executor_player->apply_growth_abilities();
@@ -74,9 +63,23 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
   }
 };
 
+install_method _shift_player_command => InstanceOf[PlayerDTO], InstanceOf[PlayerCommandDTO], sub ($class, $player) {
+  my $player_command_file = TextDatabase->database->get_collection('player_commands')->file_of_id($player->id);
+  my @player_commands = $player_command_file->fetch_all_rows()->@*;
+  my $exec_player_command = shift @player_commands;
+  push @player_commands, PlayerCommandDTO->new(
+    command_id => 0,
+    map { $_ => '' } qw( description entered_at extra_1 extra_2 extra_3 extra_4 )
+  );
+  $player_command_file->store_all_rows(\@player_commands);
+  $exec_player_command;
+}; 
+
 1;
 
 __END__
+
+テスト作成
 
 各コマンド実装中
 1. [x] player_commands から先頭のデータを shift して読み取り, 空のコマンドデータをpush (ここは後々Coreに移してもいいかも)

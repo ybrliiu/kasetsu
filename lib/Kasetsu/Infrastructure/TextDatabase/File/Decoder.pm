@@ -29,7 +29,8 @@ sub decode {
 sub _line_to_dto {
   my ($line, $separator, $record, $maybe_extra) = @_;
 
-  my @fields = split /$separator/, $line;
+  # 第3引数に -1 を指定することで空フィールドも保持 ex: a<>b<><> => [a, b, '', '']
+  my @fields = split /$separator/, $line, -1;
   my $columns = $record->columns;
   my %params_of_column_name = map {
     my ($column, $field) = ($columns->[$_], $fields[$_]);
