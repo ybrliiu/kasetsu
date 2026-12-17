@@ -78,6 +78,11 @@ sub append_rows {
   $self->_store_all_rows($rows);
 }
 
+sub delete_all_rows {
+  my $self = shift;
+  $self->data_saver->save_data([]);
+}
+
 __PACKAGE__->meta->make_immutable;
 
 1;

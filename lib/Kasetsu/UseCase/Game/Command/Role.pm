@@ -3,7 +3,7 @@ use Kasetsu::Base;
 use Mouse::Role;
 use namespace::autoclean;
 
-use Kasetsu::Infrastructure::TextDatabase;
+use Kasetsu::Infrastructure::PerlFileDatabase;
 use constant CommandDTO => 'Kasetsu::Infrastructure::PerlFileDatabase::DTO::Command';
 
 use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player' => 'CommandExecutorPlayer';

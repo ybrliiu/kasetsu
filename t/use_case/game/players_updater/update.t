@@ -85,7 +85,7 @@ my sub teardown () {
   $_->delete() for $players_dir->all_exists_files()->@*;
   $_->delete() for $player_logs_dir->all_exists_files()->@*;
   $_->delete() for $player_commands_dir->all_exists_files()->@*;
-  $game_log_file->store_all_rows([]);
+  $game_log_file->delete_all_rows();
   $game_date_file->delete();
 }
 

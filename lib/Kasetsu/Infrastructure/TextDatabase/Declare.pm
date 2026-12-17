@@ -9,10 +9,12 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase::SingleRowFile';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::MultipleRowsFile';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::LogFile';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::HugeLogFile';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::CommandFile';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::SingleRowFileFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::MultipleRowsFileFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::LogFileFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::HugeLogFileFactory';
+use aliased 'Kasetsu::Infrastructure::TextDatabase::CommandFileFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Record' => 'Record', qw( RecordType );
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Columns';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::Column' => 'Column', qw( AccessControlType );
@@ -35,6 +37,7 @@ use Kasetsu::Type::Utils qw( TypeConstraintType MaybeClassName );
     multiple_rows_file
     log_file
     huge_log_file
+    command_file
     collection
     path
     max_lines
@@ -152,6 +155,26 @@ sub collection (&) { shift }
       });
       $code->();
       HugeLogFile->new($Building_data{collection_params});
+    };
+
+    my $klass = caller;
+    $klass->database->add_collection($name => $file);
+
+    %Building_data = ();
+  }
+  
+  sub command_file {
+    state $c = compile(Str, CodeRef);
+    my ($name, $code) = $c->(@_);
+
+    my $file = do {
+      local $Building_data{collection_params} = lock_ref_keys({
+        path      => undef,
+        max_lines => undef,
+        record    => undef,
+      });
+      $code->();
+      CommandFile->new($Building_data{collection_params});
     };
 
     my $klass = caller;
@@ -303,6 +326,7 @@ sub collection (&) { shift }
         multiple_rows => MultipleRowsFileFactory,
         log           => LogFileFactory,
         huge_log      => HugeLogFileFactory,
+        command       => CommandFileFactory,
       }->{$type} or croak "不明なファイルタイプが指定されています: $type";
 
       $klass->new(%$params);
@@ -313,7 +337,7 @@ sub collection (&) { shift }
   }
 
   sub type ($) {
-    state $c = compile(Enum[qw( single_row multiple_rows log huge_log )]);
+    state $c = compile(Enum[qw( single_row multiple_rows log huge_log command )]);
     my ($type) = $c->(@_);
 
     $Building_data{file_params}{type} = $type;

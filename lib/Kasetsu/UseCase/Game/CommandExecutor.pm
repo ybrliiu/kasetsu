@@ -18,7 +18,7 @@ use List::Util qw( first );
 install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], Any, sub ($class, $player, $player_logger) {
   my $exec_player_command = $class->_shift_player_command($player);
   my $command_dto =
-    first { $_->id == $exec_player_command->command_id || 0 }
+    first { $_->id == ($exec_player_command->command_id || 0) }
     PerlFileDatabase->database->get_file('commands')->get_all_rows()->@*;
   die 'コマンドデータが存在しません' unless defined $command_dto;
   my $command_class = +{

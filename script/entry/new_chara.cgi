@@ -160,6 +160,9 @@ sub NEW_CHARA {
 	print OUT @NEW_COM;
 	close(OUT);
 
+    open(OUT,">./charalog/log/$in{'id'}.cgi");
+    close(OUT);
+
 	if($ATTESTATION){
 		&mail_to;
 		$os = 0;

@@ -16,7 +16,7 @@ file {
     column rice_cost                    => Int;
     column category                     => Str;
     column requires_extra_on_input      => Bool;
-    column requires_unlock_to_input     => Bool;
+    column requires_unlock_to_execute   => Bool;
   };
 };
 

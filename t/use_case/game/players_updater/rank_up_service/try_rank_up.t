@@ -33,7 +33,7 @@ my $time = Time::Piece->new(1767500000);
 my sub create_player (%params) {
   my $player = PlayerDTO->new(id => 'player', force => 10, intellect => 20, leadership => 30, %params);
   # 追記にはログファイルが必要. 前の subtest のログが残らないように毎回空にする
-  $player_logs_dir->file_of_id($player->id)->store_all_rows([]);
+  $player_logs_dir->file_of_id($player->id)->delete_all_rows();
   $player;
 }
 
