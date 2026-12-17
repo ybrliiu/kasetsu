@@ -18,7 +18,7 @@ BEGIN {
     my $player = $self->player;
     
     $player->contribution( $player->contribution + 30 );
-    $player->attributes->popular->increment_exp();
+    $player->abilities->popular->increment_exp();
     $self->player_logger->log_with_month($self->recruit_player_name . 'に密書を送りました。');
   };
 }

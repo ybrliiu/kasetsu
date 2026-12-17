@@ -3,7 +3,7 @@ use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 
-use Kasetsu::Infrastructure::TextDatabase;
+use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::MultipleRowsFile';
 use constant TownDefenderDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::TownDefender';
 
@@ -30,7 +30,7 @@ has updated_town_defenders => (
   builder => '_build_updated_town_defenders',
 );
 
-around try_execute => wrap_sub [ CodeRef, Invocant ], Maybe[Str], sub ($orig, $self) {
+around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
   my $failure_msg = $self->$orig();
   return $failure_msg if defined $failure_msg;
 
@@ -45,7 +45,6 @@ around try_execute => wrap_sub [ CodeRef, Invocant ], Maybe[Str], sub ($orig, $s
 install_method _build_updated_town_defenders => [], ArrayRef[ InstanceOf[TownDefenderDTO] ], sub ($self) {
   my $player = $self->player;
   my @updated_town_defenders = (
-    ( grep { $_->player_id != $player->id } $self->town_defenders->@* ),
     TownDefenderDTO->new(
       player_id         => $player->id,
       player_name       => $player->name,
@@ -53,6 +52,7 @@ install_method _build_updated_town_defenders => [], ArrayRef[ InstanceOf[TownDef
       _unknown          => 0,
       player_country_id => $player->country_id,
     ),
+    ( grep { $_->player_id ne $player->id } $self->town_defenders->@* ),
   );
   return \@updated_town_defenders;
 };

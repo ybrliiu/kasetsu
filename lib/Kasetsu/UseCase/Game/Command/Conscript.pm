@@ -5,6 +5,7 @@ use namespace::autoclean;
 
 with 'Kasetsu::UseCase::Game::Command::Role';
 
+use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::PerlFileDatabase';
 use constant SoldierDTO => 'Kasetsu::Infrastructure::PerlFileDatabase::DTO::Soldier';
 
@@ -19,12 +20,12 @@ has soldier_to_conscript => (
   lazy    => 1,
   builder => sub ($self) {
     my $conscript_soldier_id = $self->player_command->extra_2;
-    my @soldiers = PerlFileDatabase->database->get_collection('soldiers')->get_all_rows();
+    my @soldiers = PerlFileDatabase->database->get_file('soldiers')->get_all_rows()->@*;
     first { $_->id == $self->conscript_soldier_id } @soldiers;
   },
 );
 
-around try_execute => wrap_sub [ CodeRef, Invocant ], Maybe[Str], sub ($orig, $self) {
+around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
   my $failure_msg = $self->$orig();
   return $failure_msg if defined $failure_msg;
 
@@ -37,7 +38,9 @@ around try_execute => wrap_sub [ CodeRef, Invocant ], Maybe[Str], sub ($orig, $s
   elsif ( $player->money < $soldier->price * $self->conscript_soldier_count ) {
     '【軍事】:所持金がたりません。';
   }
-  elsif ( $player->town->farmer < $self->conscript_soldier_count * 10 ) {
+  # XXX: オリジナル実装では農民が足りるかどうかの判定を conscript_soldier_count * 10 でしていた
+  # 移植版では実際に減少させる conscript_soldier_count * 5 と合わせている
+  elsif ( $player->town->farmer < $self->conscript_soldier_count * 5 ) {
     '【軍事】:農民がたりません。';
   }
   elsif ( $player->town->loyalty < int $self->conscript_soldier_count / 10 ) {
@@ -72,13 +75,17 @@ BEGIN {
     $player->abilities_exp->soldier_id($self->conscript_soldier_id);
     $player->contribution($player->contribution + 10);
     $player->money($player->money - $soldier->price * $conscripted_soldier_count);
-    $town->farmer($town->farmer - $conscripted_soldier_count * 10);
+    $town->farmer($town->farmer - $conscripted_soldier_count * 5);
     $town->loyalty($town->loyalty - int $conscripted_soldier_count / 10);
     $player->abilities->force->increment_exp();
     $self->player_logger
       ->log_with_month("@{[ $soldier->name_ja ]}を<font color=red>+${conscripted_soldier_count}</font>徴兵しました。");
   };
 }
+
+install_method store => [], Any, sub ($self) {
+  TextDatabase->database->get_collection('towns')->store_row($self->player->town);
+};
 
 __PACKAGE__->meta->make_immutable;
 

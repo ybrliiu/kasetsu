@@ -20,7 +20,7 @@ has target_country => (
   builder => '_build_target_country',
 );
 
-install_method _build_target_country => [], InstanceOf[CountryDTO], sub ($self) {
+install_method _build_target_country => [], Maybe[ InstanceOf[CountryDTO] ], sub ($self) {
   my @countries = TextDatabase->database->get_collection('countries')->fetch_all_rows()->@*;
   first { $_->id == $self->target_country_id } @countries;
 };
@@ -36,11 +36,11 @@ install_method _build_is_blacklisted_player => [], Bool, sub ($self) {
   my @blacklist = TextDatabase->database->get_collection('blacklist')->fetch_all_rows()->@*;
   # XXX: オリジナル実装のブラックリストの仕様はバグってる(memo.txt参照)
   # 一旦解雇された時点でどの国にも加入できないようにしている
-  my $row = first { $_->player_id == $self->player->id } @blacklist;
+  my $row = first { $_->player_id eq $self->player->id } @blacklist;
   defined $row;
 };
 
-around try_execute => wrap_sub [ CodeRef, Invocant ], Maybe[Str], sub ($orig, $self) {
+around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
   my $failure_msg = $self->$orig();
   return $failure_msg if defined $failure_msg;
 
@@ -64,8 +64,10 @@ BEGIN {
     $player->country_id($self->target_country->id);
     $self->player_logger
       ->log_with_month($player->name . 'は' . $self->target_country->name . 'へ仕官しました。');
+
     my $month = $self->player_logger->game_date->month;
-    log_game("${month}月:" . $player->name . 'は' . $self->target_country->name . 'へ仕官しました。');
+    my $time = $self->player_logger->time;
+    log_game("${month}月:" . $player->name . 'は' . $self->target_country->name . 'へ仕官しました。', $time);
   };
 }
 

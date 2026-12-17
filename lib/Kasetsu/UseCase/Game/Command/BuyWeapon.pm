@@ -21,10 +21,10 @@ has weapon_sell_price => (
   is      => 'ro',
   isa     => PositiveOrZeroInt,
   lazy    => 1,
-  builder => sub ($self) { $self->weapon->price * 0.6 },
+  builder => sub ($self) { int $self->player->weapon->price * 0.6 },
 );
 
-around try_execute => wrap_sub [ CodeRef, Invocant ], Maybe[Str], sub ($orig, $self) {
+around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
   my $failure_msg = $self->$orig();
   return $failure_msg if defined $failure_msg;
 

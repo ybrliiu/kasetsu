@@ -23,10 +23,10 @@ has resource_to_sell => (
   is      => 'ro',
   isa     => Enum[qw( money rice )],
   lazy    => 1,
-  builder => sub ($self) { !!$self->player_command->extra_1 ? 'money' : 'rice' },
+  builder => sub ($self) { !!$self->player_command->extra_1 ? 'rice' : 'money' },
 );
 
-around try_execute => wrap_sub [ CodeRef, Invocant ], Maybe[Str], sub ($orig, $self) {
+around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
   my $failure_msg = $self->$orig();
   return $failure_msg if defined $failure_msg;
 
@@ -36,22 +36,24 @@ around try_execute => wrap_sub [ CodeRef, Invocant ], Maybe[Str], sub ($orig, $s
     }
   }
   else {
-    if ( $self->sell_amount > $self->player->money ) {
+    if ( $self->sell_amount > $self->player->rice ) {
       return '【商人】：米がたりません。';
     }
   }
+  return undef;
 };
 
 BEGIN {
   install_method apply_effect => [], Any, sub ($self) {
     $self->resource_to_sell eq 'money' ? $self->_sell_money() : $self->_sell_rice();
+    $self->player->abilities->intellect->increment_exp();
   };
 }
 
 install_method _sell_money => [], Any, sub ($self) {
   my $player = $self->player;
 
-  my $buy_amount = int( 2 - $self->trade_rice_price * $self->sell_amount );
+  my $buy_amount = int( ( 2 - $self->trade_rice_price ) * $self->sell_amount );
   $player->money( $player->money - $self->sell_amount );
   $player->rice( $player->rice + $buy_amount );
   $self->player_logger

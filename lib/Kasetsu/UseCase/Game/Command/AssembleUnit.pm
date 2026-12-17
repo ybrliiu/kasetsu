@@ -28,18 +28,18 @@ has led_unit => (
   builder => '_build_led_unit',
 );
 
-install_method _build_led_unit => [], InstanceOf[UnitDTO], sub ($self) {
+install_method _build_led_unit => [], Maybe[ InstanceOf[UnitDTO] ], sub ($self) {
   first { $_->member_id eq $self->player->id && $_->id eq $self->player->id } $self->units->@*;
 };
 
 has unit_member_id_list => (
   is      => 'ro',
-  isa     => ArrayRef[Int],
+  isa     => ArrayRef[Str],
   lazy    => 1,
   builder => '_build_unit_member_id_list',
 );
 
-install_method _build_unit_member_id_list => [], ArrayRef[Int], sub ($self) {
+install_method _build_unit_member_id_list => [], ArrayRef[Str], sub ($self) {
   my $led_unit = $self->led_unit;
   return [] unless defined $led_unit;
 
@@ -65,13 +65,13 @@ has unit_member_of_id => (
   lazy    => 1,
   builder => sub ($self) {
     my %map = map { $_->id => $_ }
-      map { $_->fetch_row() }
+      map { $_->is_exists() ? $_->fetch_row() : () }
       values $self->unit_member_file_of_id->%*;
     \%map;
   },
 );
 
-around try_execute => wrap_sub [ CodeRef, Invocant ], Maybe[Str], sub ($orig, $self) {
+around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
   my $failure_msg = $self->$orig();
   return $failure_msg if defined $failure_msg;
 

@@ -38,6 +38,7 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
     first { $_->id == ($exec_player_command->command_id || 0) }
     PerlFileDatabase->database->get_file('commands')->get_all_rows()->@*;
   die 'コマンドデータが存在しません' unless defined $command;
+
   my $command_class = +{
     1 => DevelopFarm,
     2 => DevelopBusiness,
@@ -63,6 +64,7 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
     $player_logger->log_with_month("何も実行しませんでした。");
     return;
   }
+
   my $command_executor_player = CommandExecutorPlayer->new(
     dto   => $player,
     towns => TextDatabase->database->get_collection('towns')->fetch_all_rows(),
@@ -98,37 +100,11 @@ install_method _shift_player_command => InstanceOf[PlayerDTO], InstanceOf[Player
 __END__
 
 テスト
-BattleCommand実装
 GameLoggerの作成
 GameSummaryLoggerの作成
+BattleCommand実装
 requires_condition_on_execute なコマンドの仕組み考える AssembleUnit に適用
 無所属国の判定ロジックをどこにまとめるか
 すべてのapply_effectの最後でPlayerLoggerにログを残しているのなら...返り値をMaybe[Str]にしてRoleの方でログ出してもいいかも, ただその場合Battleだけ扱いが難しい AssembleUnitも
 テスト書き直し?
 Abilityをconfigにする? これは難しいしやるメリットがあんまりなさそう...
-
-各コマンド実装中
-1. [x] player_commands から先頭のデータを shift して読み取り, 空のコマンドデータをpush (ここは後々Coreに移してもいいかも)
-2. [x] command id に対応する処理を呼び出し
-Game::Command:: 以下に作成 共通モジュールつくって requires_country, cost をチェックして実行 has command_dto method execute
-
-コマンド実装リスト
-- [x] 何もしない
-- [x] 農業開発
-- [ ] 商業発展
-- [ ] 技術開発
-- [ ] 城壁強化
-- [ ] 城壁耐久力強化
-- [ ] 米施し
-- [ ] 徴兵
-- [ ] 兵士訓練
-- [ ] 城の守備
-- [ ] 戦争
-- [ ] 登用
-- [ ] 能力強化
-- [ ] 米売買
-- [ ] 武器購入
-- [ ] 書物購入
-- [ ] 移動
-- [ ] 集合
-- [ ] 仕官
