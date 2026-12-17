@@ -4,8 +4,8 @@ use Mouse::Role;
 use namespace::autoclean;
 
 use Kasetsu::Infrastructure::TextDatabase;
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player' => 'CommandExecutorPlayer';
 use constant CommandDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Command';
-use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 use constant PlayerLogger => 'Kasetsu::UseCase::Game::PlayerLogger';
 
 requires qw( apply_effect ); # store も定義されているなら呼び出される
@@ -18,7 +18,7 @@ has command_dto => (
 
 has player => (
   is       => 'ro',
-  isa      => InstanceOf[PlayerDTO],
+  isa      => InstanceOf[CommandExecutorPlayer],
   required => 1,
 );
 
@@ -35,7 +35,7 @@ install_method execute => [], Any, sub ($self) {
     return;
   }
   $self->apply_effect();
-  $self->store();
+  $self->store() if $self->can('store');
 };
 
 install_method try_execute => [], Maybe[Str], sub ($self) {

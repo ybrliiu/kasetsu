@@ -5,9 +5,7 @@ use namespace::autoclean;
 
 use List::Util qw( min );
 
-# player DTO の委譲を期待
-# handles => [qw( rank_points )]
-requires 'player';
+requires 'rank_points';
 
 has ranks => (
   is => 'ro',
