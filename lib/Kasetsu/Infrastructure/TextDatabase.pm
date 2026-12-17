@@ -21,7 +21,7 @@ directory players => collection {
     column intellect        => ( is => 'rw', isa => Int );
     column leadership       => ( is => 'rw', isa => Int );
     column popular          => ( is => 'rw', isa => Int );
-    column soldier_num      => ( is => 'rw', isa => Int );
+    column soldier_count    => ( is => 'rw', isa => Int );
     column soldier_training => ( is => 'rw', isa => Int );
     column country_id       => ( is => 'rw', isa => Int );
     column money            => ( is => 'rw', isa => Int );

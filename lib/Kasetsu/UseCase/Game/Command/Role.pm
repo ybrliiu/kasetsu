@@ -5,15 +5,23 @@ use namespace::autoclean;
 
 use Kasetsu::Infrastructure::PerlFileDatabase;
 use constant CommandDTO => 'Kasetsu::Infrastructure::PerlFileDatabase::DTO::Command';
+use Kasetsu::Infrastructure::TextDatabase;
+use constant PlayerCommandDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerCommand';
 
 use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player' => 'CommandExecutorPlayer';
 use constant PlayerLogger => 'Kasetsu::UseCase::Game::PlayerLogger';
 
 requires qw( apply_effect ); # store も定義されているなら呼び出される
 
-has command_dto => (
+has command => (
   is       => 'ro',
   isa      => InstanceOf[CommandDTO],
+  required => 1,
+);
+
+has player_command => (
+  is       => 'ro',
+  isa      => InstanceOf[PlayerCommandDTO],
   required => 1,
 );
 
@@ -46,7 +54,7 @@ install_method execute => [], Any, sub ($self) {
 };
 
 install_method try_execute => [], Maybe[Str], sub ($self) {
-  my ($command, $player) = ($self->command_dto, $self->player);
+  my ($command, $player) = ($self->command, $self->player);
   if ( $command->money_cost > 0 && $self->player->money < $command->money_cost ) {
     return "資金不足で実行できませんでした。";
   }
@@ -60,7 +68,7 @@ install_method try_execute => [], Maybe[Str], sub ($self) {
 };
 
 install_method after_apply_effect => [], Any, sub ($self) {
-  my ($command, $player) = ($self->command_dto, $self->player);
+  my ($command, $player) = ($self->command, $self->player);
 
   if ( $command->money_cost > 0 ) {
     $player->money( $player->money - $command->money_cost );

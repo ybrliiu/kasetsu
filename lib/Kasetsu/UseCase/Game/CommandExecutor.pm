@@ -11,36 +11,46 @@ use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
 use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player' => 'CommandExecutorPlayer';
 
 use aliased 'Kasetsu::UseCase::Game::Command::DevelopFarm';
+use aliased 'Kasetsu::UseCase::Game::Command::DevelopBusiness';
+use aliased 'Kasetsu::UseCase::Game::Command::ReinforceWall';
+use aliased 'Kasetsu::UseCase::Game::Command::DistributeRice';
+
+use aliased 'Kasetsu::UseCase::Game::Command::TrainSoldiers';
+
+use aliased 'Kasetsu::UseCase::Game::Command::Move';
+
+use aliased 'Kasetsu::UseCase::Game::Command::DevelopTechnology';
+use aliased 'Kasetsu::UseCase::Game::Command::ReinforceWallDurability';
 
 use Time::Piece;
 use List::Util qw( first );
 
 install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], Any, sub ($class, $player, $player_logger) {
   my $exec_player_command = $class->_shift_player_command($player);
-  my $command_dto =
+  my $command =
     first { $_->id == ($exec_player_command->command_id || 0) }
     PerlFileDatabase->database->get_file('commands')->get_all_rows()->@*;
-  die 'コマンドデータが存在しません' unless defined $command_dto;
+  die 'コマンドデータが存在しません' unless defined $command;
   my $command_class = +{
     1 => DevelopFarm,
-    # 2 => DevelopBusiness,
-    # 3 => ReinforceWall,
-    # 8 => DistributeRice,
+    2 => DevelopBusiness,
+    3 => ReinforceWall,
+    8 => DistributeRice,
     # 10 => Conscript,
-    # 11 => TrainSoldiers,
+    11 => TrainSoldiers,
     # 12 => Garrison,
-    # 18 => Invade,
+    # 18 => Battle,
     # 19 => TradeRice,
-    # 20 => Move,
+    20 => Move,
     # 21 => JoinCountry,
     # 22 => BuyWeapon,
     # 23 => BuyBook,
     # 25 => RecruitPlayer,
     # 27 => AbilityImprovement,
     # 28 => AssembleUnit,
-    # 29 => DevelopTechnology,
-    # 30 => ReinforceWallDurability,
-  }->{ $command_dto->id };
+    29 => DevelopTechnology,
+    30 => ReinforceWallDurability,
+  }->{ $command->id };
   if ( !defined $command_class ) {
     $player->idle_turns( $player->idle_turns + 1 );
     $player_logger->log_with_month("何も実行しませんでした。");
@@ -51,9 +61,10 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
     towns => TextDatabase->database->get_collection('towns')->fetch_all_rows(),
   );
   $command_class->new(
-    command_dto   => $command_dto,
-    player        => $command_executor_player,
-    player_logger => $player_logger,
+    command        => $command,
+    player_command => $exec_player_command,
+    player         => $command_executor_player,
+    player_logger  => $player_logger,
   )->execute();
 
   my $growth_ability_name_and_values = $command_executor_player->apply_growth_abilities();
@@ -78,8 +89,6 @@ install_method _shift_player_command => InstanceOf[PlayerDTO], InstanceOf[Player
 1;
 
 __END__
-
-テスト作成
 
 各コマンド実装中
 1. [x] player_commands から先頭のデータを shift して読み取り, 空のコマンドデータをpush (ここは後々Coreに移してもいいかも)
