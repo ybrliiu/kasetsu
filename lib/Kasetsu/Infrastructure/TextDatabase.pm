@@ -72,10 +72,10 @@ directory player_commands => collection {
   };
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerCommand';
-    column command_id  => ( is => 'ro', isa => Int );
+    column command_id  => ( is => 'ro', isa => Str );
     column extra_1     => ( is => 'ro', isa => Str );
     column description => ( is => 'ro', isa => Str );
-    column entered_at  => ( is => 'ro', isa => Int ); # 記録しているだけで使っていないっぽい
+    column entered_at  => ( is => 'ro', isa => Str ); # 記録しているだけで使っていないっぽい
     column extra_2     => ( is => 'ro', isa => Str );
     column extra_3     => ( is => 'ro', isa => Str );
     column extra_4     => ( is => 'ro', isa => Str );

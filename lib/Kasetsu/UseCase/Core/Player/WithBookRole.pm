@@ -14,7 +14,7 @@ has book => (
   lazy    => 1,
   builder => sub ($self) {
     TextDatabase->database
-      ->get_collection('book')
+      ->get_collection('books')
       ->fetch_row_by_index($self->book_index);
   },
 );

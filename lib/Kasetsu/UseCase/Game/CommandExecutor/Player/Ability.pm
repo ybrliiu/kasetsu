@@ -6,13 +6,13 @@ use namespace::autoclean;
 use constant EXP_LIMIT => 10;
 
 has value => (
-  is      => 'ro',
+  is      => 'rw',
   isa     => Int,
   required => 1,
 );
 
 has exp => (
-  is      => 'ro',
+  is      => 'rw',
   isa     => Int,
   required => 1,
 );

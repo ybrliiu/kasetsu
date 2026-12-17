@@ -3,10 +3,7 @@ use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 
-with qw(
-  Kasetsu::UseCase::Game::Command::Role
-  Kasetsu::UseCase::Game::Command::RequiresOwnTownRole
-);
+with 'Kasetsu::UseCase::Game::Command::Role';
 
 use List::Util qw( min );
 

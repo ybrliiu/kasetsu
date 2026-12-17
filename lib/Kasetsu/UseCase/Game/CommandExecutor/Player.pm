@@ -3,16 +3,27 @@ use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 
-use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player::Ability';
-use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player::Abilities';
-use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
-
-BEGIN { extends 'Kasetsu::Infrastructure::TextDatabase::DTO::Player' }
-
 with qw(
   Kasetsu::UseCase::Core::Player::WithWeaponRole
   Kasetsu::UseCase::Core::Player::WithBookRole
 );
+
+use Kasetsu::Infrastructure::TextDatabase;
+use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player::Ability';
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player::Abilities';
+use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
+
+use Types::Common::Numeric qw( PositiveOrZeroInt );
+
+BEGIN {
+  has dto => (
+    is       => 'ro',
+    isa      => InstanceOf[PlayerDTO],
+    handles  => [ map { $_->name } PlayerDTO->meta->get_all_attributes ],
+    required => 1,
+  );
+}
 
 has abilities => (
   is      => 'ro',
@@ -24,20 +35,20 @@ has abilities => (
 sub _build_abilities($self) {
   Abilities->new(
     force => Ability->new(
-      value => $self->player->force,
-      exp   => $self->player->abilities_exp->force,
+      value => $self->force,
+      exp   => $self->abilities_exp->force,
     ),
     intellect => Ability->new(
-        value => $self->player->intellect,
-        exp   => $self->player->abilities_exp->intellect,
+        value => $self->intellect,
+        exp   => $self->abilities_exp->intellect,
     ),
     leadership => Ability->new(
-        value => $self->player->leadership,
-        exp   => $self->player->abilities_exp->leadership,
+        value => $self->leadership,
+        exp   => $self->abilities_exp->leadership,
     ),
     popular => Ability->new(
-        value => $self->player->popular,
-        exp   => $self->player->abilities_exp->popular,
+        value => $self->popular,
+        exp   => $self->abilities_exp->popular,
     ),
   );
 }
@@ -60,16 +71,31 @@ my @abilities = (
     name_ja => '人望',
   },
 );
+my $GrowthAbilityNameAndValue = Dict[
+  name_en => Enum[ map { $_->{name_en} } @abilities ],
+  name_ja => Enum[ map { $_->{name_ja} } @abilities ],
+  growth_value => PositiveOrZeroInt 
+];
 
-install_method apply_growth_abilities => InstanceOf[PlayerLogger], Any, sub ($self, $logger) {
-  for my $ability (@abilities) {
-    my $ability_name_en = $ability->{name_en};
-    my $growth_value = $self->abilities->$ability_name_en->apply_growth();
-    next if $growth_value == 0;
-    $self->$ability_name_en($self->$ability_name_en);
+install_method apply_growth_abilities => [], ArrayRef[$GrowthAbilityNameAndValue], sub ($self) {
+  my @growth_ability_name_and_values = 
+    grep { $_->{growth_value} > 0 }
+    map {
+      my $ability_name_en = $_->{name_en};
+      +{
+        name_en => $ability_name_en,
+        name_ja => $_->{name_ja},
+        growth_value => $self->abilities->$ability_name_en->apply_growth(),
+      }
+    }
+    @abilities;
+
+  for my $ability_name_en ( map { $_->{name_en} } @abilities ) {
+    $self->$ability_name_en($self->abilities->$ability_name_en->value);
     $self->abilities_exp->$ability_name_en($self->abilities->$ability_name_en->exp);
-    $logger->log_with_month("<font color=red>【上昇】</font>:$ability->{name_ja}の武力が${growth_value}上がった！");
   }
+
+  \@growth_ability_name_and_values;
 };
 
 __PACKAGE__->meta->make_immutable;
