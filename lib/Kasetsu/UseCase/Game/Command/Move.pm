@@ -8,6 +8,8 @@ with 'Kasetsu::UseCase::Game::Command::Role';
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::MultipleRowsFile';
 
+use List::Util qw( max );
+
 has towns_file => (
   is      => 'ro',
   isa     => InstanceOf[MultipleRowsFile],
@@ -21,10 +23,12 @@ BEGIN {
 
     my $town_index_to_move = $self->player_command->extra_3;
     my $town_to_move = $self->towns_file->fetch_row_by_index($town_index_to_move);
-    my $distance = abs($current_town->x - $town_to_move->x) + abs($current_town->y - $town_to_move->y);
+    my $distance = max( abs($current_town->x - $town_to_move->x), abs($current_town->y - $town_to_move->y) );
     if ($distance == 1) {
       $player->town_index($town_to_move->index);
-      $player->contribution($player->contribution + 20);
+      if ($player->country_id != 0) {
+        $player->contribution($player->contribution + 20);
+      }
       $player->abilities->leadership->increment_exp();
       $self->player_logger->log_with_month("@{[ $town_to_move->name ]}へ移動しました。");
     }

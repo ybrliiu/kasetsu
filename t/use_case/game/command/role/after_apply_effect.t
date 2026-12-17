@@ -21,9 +21,10 @@ my sub after_apply_effect (%costs) {
   my $player_dto = DTOFactory->create(players => { money => 100, rice => 200 });
 
   TestCommand->new(
-    command       => CommandDTO->new(money_cost => 0, rice_cost => 0, %costs),
-    player        => CommandExecutorPlayer->new(dto => $player_dto, towns => []),
-    player_logger => PlayerLogger->new(
+    player_command => DTOFactory->create(player_commands => {}),
+    command        => CommandDTO->new(money_cost => 0, rice_cost => 0, %costs),
+    player         => CommandExecutorPlayer->new(dto => $player_dto, towns => []),
+    player_logger  => PlayerLogger->new(
       player    => $player_dto,
       game_date => DTOFactory->create(game_date => { month => 1 }),
       time      => Time::Piece->new(1767500000),

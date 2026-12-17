@@ -37,13 +37,14 @@ my sub create_command (%args) {
   });
 
   DevelopFarm->new(
-    command => CommandDTO->new(id => 1),
-    player  => CommandExecutorPlayer->new(
+    player_command => DTOFactory->create(player_commands => {}),
+    command        => CommandDTO->new(id => 1),
+    player         => CommandExecutorPlayer->new(
       dto   => $player_dto,
       towns => [$town],
       book  => DTOFactory->create(books => { power => $args{book_power} // 0 }),
     ),
-    player_logger => PlayerLogger->new(
+    player_logger  => PlayerLogger->new(
       player    => $player_dto,
       game_date => DTOFactory->create(game_date => { month => 1 }),
       time      => Time::Piece->new(1767500000),

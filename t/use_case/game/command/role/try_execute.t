@@ -27,20 +27,21 @@ my sub try_execute (%args) {
   });
 
   TestCommand->new(
-    command => CommandDTO->new(
+    player_command => DTOFactory->create(player_commands => {}),
+    command        => CommandDTO->new(
       money_cost                   => 0,
       rice_cost                    => 0,
       requires_own_town_to_execute => 0,
       ($args{command} // {})->%*,
     ),
-    player => CommandExecutorPlayer->new(
+    player         => CommandExecutorPlayer->new(
       dto   => $player_dto,
       towns => [
         DTOFactory->create(towns => { index => 0, country_id => 1 }),
         DTOFactory->create(towns => { index => 1, country_id => 2 }),
       ],
     ),
-    player_logger => PlayerLogger->new(
+    player_logger  => PlayerLogger->new(
       player    => $player_dto,
       game_date => DTOFactory->create(game_date => { month => 1 }),
       time      => Time::Piece->new(1767500000),

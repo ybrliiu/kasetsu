@@ -9,7 +9,7 @@ with 'Kasetsu::UseCase::Game::Command::Role';
 
 use List::Util qw( min );
 
-use constant TECHNOLOGY_MAX => 100;
+use constant TECHNOLOGY_MAX => 999;
 
 BEGIN {
   install_method apply_effect => [], Any, sub ($self) {
