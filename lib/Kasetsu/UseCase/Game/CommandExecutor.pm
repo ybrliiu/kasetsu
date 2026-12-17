@@ -14,11 +14,18 @@ use aliased 'Kasetsu::UseCase::Game::Command::DevelopFarm';
 use aliased 'Kasetsu::UseCase::Game::Command::DevelopBusiness';
 use aliased 'Kasetsu::UseCase::Game::Command::ReinforceWall';
 use aliased 'Kasetsu::UseCase::Game::Command::DistributeRice';
-
+use aliased 'Kasetsu::UseCase::Game::Command::Conscript';
 use aliased 'Kasetsu::UseCase::Game::Command::TrainSoldiers';
-
+use aliased 'Kasetsu::UseCase::Game::Command::DefendTown';
+# use aliased 'Kasetsu::UseCase::Game::Command::Battle';
+use aliased 'Kasetsu::UseCase::Game::Command::TradeRice';
 use aliased 'Kasetsu::UseCase::Game::Command::Move';
-
+use aliased 'Kasetsu::UseCase::Game::Command::JoinCountry';
+use aliased 'Kasetsu::UseCase::Game::Command::BuyWeapon';
+use aliased 'Kasetsu::UseCase::Game::Command::BuyBook';
+use aliased 'Kasetsu::UseCase::Game::Command::RecruitPlayer';
+use aliased 'Kasetsu::UseCase::Game::Command::ImproveAbility';
+use aliased 'Kasetsu::UseCase::Game::Command::AssembleUnit';
 use aliased 'Kasetsu::UseCase::Game::Command::DevelopTechnology';
 use aliased 'Kasetsu::UseCase::Game::Command::ReinforceWallDurability';
 
@@ -36,18 +43,18 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
     2 => DevelopBusiness,
     3 => ReinforceWall,
     8 => DistributeRice,
-    # 10 => Conscript,
+    10 => Conscript,
     11 => TrainSoldiers,
-    # 12 => Garrison,
+    12 => DefendTown,
     # 18 => Battle,
-    # 19 => TradeRice,
+    19 => TradeRice,
     20 => Move,
-    # 21 => JoinCountry,
-    # 22 => BuyWeapon,
-    # 23 => BuyBook,
-    # 25 => RecruitPlayer,
-    # 27 => AbilityImprovement,
-    # 28 => AssembleUnit,
+    21 => JoinCountry,
+    22 => BuyWeapon,
+    23 => BuyBook,
+    25 => RecruitPlayer,
+    27 => ImproveAbility,
+    28 => AssembleUnit,
     29 => DevelopTechnology,
     30 => ReinforceWallDurability,
   }->{ $command->id };
@@ -89,6 +96,16 @@ install_method _shift_player_command => InstanceOf[PlayerDTO], InstanceOf[Player
 1;
 
 __END__
+
+テスト
+BattleCommand実装
+GameLoggerの作成
+GameSummaryLoggerの作成
+requires_condition_on_execute なコマンドの仕組み考える AssembleUnit に適用
+無所属国の判定ロジックをどこにまとめるか
+すべてのapply_effectの最後でPlayerLoggerにログを残しているのなら...返り値をMaybe[Str]にしてRoleの方でログ出してもいいかも, ただその場合Battleだけ扱いが難しい AssembleUnitも
+テスト書き直し?
+Abilityをconfigにする? これは難しいしやるメリットがあんまりなさそう...
 
 各コマンド実装中
 1. [x] player_commands から先頭のデータを shift して読み取り, 空のコマンドデータをpush (ここは後々Coreに移してもいいかも)

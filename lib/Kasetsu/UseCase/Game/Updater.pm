@@ -58,7 +58,7 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
   if ($game_date->month == 1 || $game_date->month == 7) {
     my $towns_file = $db->get_collection('towns');
     my $towns = $towns_file->fetch_all_rows();
-    $class->_fluctuate_towns_price($towns);
+    $class->_fluctuate_towns_rice_price($towns);
     $class->_flow_towns_farmer($towns);
     $towns_file->store_all_rows($towns);
   }
@@ -76,15 +76,15 @@ sub _increment_months_after_establish_of_countries($class) {
   $countries_file->store_all_rows($countries);
 }
 
-install_method _fluctuate_towns_price => ArrayRef[ InstanceOf[TownDTO] ], Any, sub ($class, $towns) {
+install_method _fluctuate_towns_rice_price => ArrayRef[ InstanceOf[TownDTO] ], Any, sub ($class, $towns) {
   for my $town (@$towns) {
     if ( int(rand(2)) == 0 ) {
-      my $fluctuated_price = $town->price + int(rand(50)) / 100;
-      $town->price( min(1.2, $fluctuated_price) );
+      my $fluctuated_rice_price = $town->rice_price + int(rand(50)) / 100;
+      $town->rice_price( min(1.2, $fluctuated_rice_price) );
     }
     else {
-      my $fluctuated_price = $town->price - int(rand(50)) / 100;
-      $town->price( max(0.8, $fluctuated_price) );
+      my $fluctuated_rice_price = $town->rice_price - int(rand(50)) / 100;
+      $town->rice_price( max(0.8, $fluctuated_rice_price) );
     }
   }
 };

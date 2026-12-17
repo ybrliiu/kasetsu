@@ -9,11 +9,12 @@ use parent 'Import::Base';
 our @IMPORT_MODULES = (
   'utf8',
   '-bareword::filehandles',
-  'strictures'      => [ version => 2 ],
-  'feature'         => [qw( :5.44 )],
-  'Type::Params'    => [qw( compile compile_named Invocant )],
-  'Types::Standard' => [qw( -types )],
-  'Sub::WrapInType' => [qw( wrap_sub wrap_method install_sub install_method )],
+  'strictures'             => [ version => 2 ],
+  'feature'                => [qw( :5.44 )],
+  'Type::Params'           => [qw( compile compile_named Invocant )],
+  'Types::Standard'        => [qw( -types )],
+  'Types::Common::Numeric' => [qw( PositiveInt PositiveOrZeroInt )],
+  'Sub::WrapInType'        => [qw( wrap_sub wrap_method install_sub install_method )],
 );
 
 1;

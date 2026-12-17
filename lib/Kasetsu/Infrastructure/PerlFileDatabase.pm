@@ -20,4 +20,16 @@ file {
   };
 };
 
+file {
+  name 'soldiers';
+  path './config/soldiers.pl';
+  record {
+    dto_class 'Kasetsu::Infrastructure::PerlFileDatabase::DTO::Soldier';
+    attribute index => Int;
+    column id      => Int;
+    column name_ja => Str;
+    column price   => Int;
+  };
+};
+
 1;

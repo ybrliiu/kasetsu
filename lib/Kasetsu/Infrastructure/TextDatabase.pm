@@ -75,7 +75,8 @@ directory player_commands => collection {
     column command_id  => ( is => 'ro', isa => Str );
     column extra_1     => ( is => 'ro', isa => Str );
     column description => ( is => 'ro', isa => Str );
-    column entered_at  => ( is => 'ro', isa => Str ); # 記録しているだけで使っていないっぽい
+    # 密書コマンドで利用しているが, コマンド内で固定値を入れてよい 他では利用箇所見当たらず
+    column entered_at  => ( is => 'ro', isa => Str );
     column extra_2     => ( is => 'ro', isa => Str );
     column extra_3     => ( is => 'ro', isa => Str );
     column extra_4     => ( is => 'ro', isa => Str );
@@ -101,14 +102,14 @@ single_row_file access_counter => collection {
 };
 
 # 解雇された人のブラックリスト
-multiple_rows_file black_list => collection {
+multiple_rows_file blacklist => collection {
   path 'log_file/black_list.cgi';
   record {
-    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::BlackList';
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Blacklist';
     attribute index => ( is => 'ro', isa => Int );
-    column 'player_id'     => ( is => 'ro', isa => Str );
-    column 'country_index' => ( is => 'ro', isa => Str );
-    column 'player_name'   => ( is => 'ro', isa => Str );
+    column player_id   => ( is => 'ro', isa => Str );
+    column country_id  => ( is => 'ro', isa => Str );
+    column player_name => ( is => 'ro', isa => Str );
   };
 };
 
@@ -212,7 +213,7 @@ multiple_rows_file founded_countries => collection {
 };
 
 # 守備データ
-multiple_rows_file towns_defenders => collection {
+multiple_rows_file town_defenders => collection {
   path $INDEX_INI->{DEF_LIST};
   record {
     dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::TownDefender';
@@ -249,7 +250,7 @@ for my $pair (
       column loyalty         => ( is => 'rw', isa => Int );
       column x               => ( is => 'ro', isa => Int );
       column y               => ( is => 'ro', isa => Int );
-      column price           => ( is => 'rw', isa => Num );
+      column rice_price      => ( is => 'rw', isa => Num );
       column wall_durability => ( is => 'rw', isa => Int );
       column technology      => ( is => 'rw', isa => Int );
       column farmer_max      => ( is => 'rw', isa => Int );
@@ -370,7 +371,7 @@ log_file offer_letters => collection {
     column sender_name       => ( is => 'ro', isa => Str );
     column message           => ( is => 'ro', isa => Str );
     column receiver_name     => ( is => 'ro', isa => Str );
-    column send_at_formatted => ( is => 'ro', isa => Str );
+    column send_at_formatted => ( is => 'ro', isa => Str ); # 9999: 密書 その他: 密書の返事をした時刻
     column sender_icon       => ( is => 'ro', isa => Int );
     column sender_country_id => ( is => 'ro', isa => Int );
   };

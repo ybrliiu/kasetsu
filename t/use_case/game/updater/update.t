@@ -20,7 +20,7 @@ my $updater_mock = mock Updater, => (
   track => 1,
   override => [
     _increment_months_after_establish_of_countries => sub {},
-    _fluctuate_towns_price => sub {},
+    _fluctuate_towns_rice_price => sub {},
     _flow_towns_farmer => sub {},
   ],
 );
@@ -88,7 +88,7 @@ subtest 'ゲーム開始直後の場合' => sub {
     '1月の更新なので給与が支払われる',
   );
 
-  is $updater_mock->sub_tracking->{_fluctuate_towns_price}->@*, 1, '1月の更新なので町の相場変動処理が行われる';
+  is $updater_mock->sub_tracking->{_fluctuate_towns_rice_price}->@*, 1, '1月の更新なので町の相場変動処理が行われる';
 
   $game_date_file->delete();
 };
