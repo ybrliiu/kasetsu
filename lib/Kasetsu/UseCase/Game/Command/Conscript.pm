@@ -25,10 +25,7 @@ has soldier_to_conscript => (
   },
 );
 
-around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
-  my $failure_msg = $self->$orig();
-  return $failure_msg if defined $failure_msg;
-
+install_method on_try_execute => [], Maybe[Str], sub ($self) {
   my ($player, $soldier) = ($self->player, $self->soldier_to_conscript);
 
   if ( $player->soldier_count == $player->leadership

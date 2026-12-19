@@ -30,10 +30,7 @@ has updated_town_defenders => (
   builder => '_build_updated_town_defenders',
 );
 
-around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
-  my $failure_msg = $self->$orig();
-  return $failure_msg if defined $failure_msg;
-
+install_method on_try_execute => [], Maybe[Str], sub ($self) {
   if ( $self->player->soldier_count == 0 ) {
     return '兵0では守備につけません。';
   }

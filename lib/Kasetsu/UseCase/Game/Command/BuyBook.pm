@@ -24,10 +24,7 @@ has book_sell_price => (
   builder => sub ($self) { int $self->player->book->price * 0.6 },
 );
 
-around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
-  my $failure_msg = $self->$orig();
-  return $failure_msg if defined $failure_msg;
-
+install_method on_try_execute => [], Maybe[Str], sub ($self) {
   my $target_book = $self->target_book;
   if ( $target_book->price > $self->player->money + $self->book_sell_price ) {
     return "所持金がたりません。@{[ $target_book->name ]} 金:@{[ $target_book->price ]}";

@@ -26,10 +26,7 @@ has resource_to_sell => (
   builder => sub ($self) { !!$self->player_command->extra_1 ? 'rice' : 'money' },
 );
 
-around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
-  my $failure_msg = $self->$orig();
-  return $failure_msg if defined $failure_msg;
-
+install_method on_try_execute => [], Maybe[Str], sub ($self) {
   if ( $self->resource_to_sell eq 'money' ) {
     if ( $self->sell_amount > $self->player->money ) {
       return '【商人】：所持金がたりません。';

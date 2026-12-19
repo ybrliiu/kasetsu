@@ -40,10 +40,7 @@ install_method _build_is_blacklisted_player => [], Bool, sub ($self) {
   defined $row;
 };
 
-around try_execute => wrap_sub [ InstanceOf['Sub::WrapInType'], Invocant ], Maybe[Str], sub ($orig, $self) {
-  my $failure_msg = $self->$orig();
-  return $failure_msg if defined $failure_msg;
-
+install_method on_try_execute => [], Maybe[Str], sub ($self) {
   if ( $self->player->country_id != 0 ) {
     return '無所属国でなければ仕官できません。';
   }
@@ -65,9 +62,8 @@ BEGIN {
     $self->player_logger
       ->log_with_month($player->name . 'は' . $self->target_country->name . 'へ仕官しました。');
 
-    my $month = $self->player_logger->game_date->month;
-    my $time = $self->player_logger->time;
-    log_game("${month}月:" . $player->name . 'は' . $self->target_country->name . 'へ仕官しました。', $time);
+    my ($game_date, $time) = map { $self->player_logger->$_ } qw( game_date time );
+    log_game($game_date->month . '月:' . $player->name . 'は' . $self->target_country->name . 'へ仕官しました。', $time);
   };
 }
 

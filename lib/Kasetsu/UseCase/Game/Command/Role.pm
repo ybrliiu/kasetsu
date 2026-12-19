@@ -64,7 +64,7 @@ install_method try_execute => [], Maybe[Str], sub ($self) {
   if ( $command->requires_own_town_to_execute && $self->player->town->country_id != $self->player->country_id ) {
     return "自国ではありません。";
   }
-  return undef;
+  return $self->can('on_try_execute') ? $self->on_try_execute() : undef;
 };
 
 install_method after_apply_effect => [], Any, sub ($self) {
