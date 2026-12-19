@@ -59,6 +59,12 @@ subtest '国に所属していると仕官できない' => sub {
   is create_command(player => { country_id => 1 })->try_execute(), '無所属国でなければ仕官できません。';
 };
 
+subtest '所属している国が滅亡していれば仕官できる' => sub {
+  store_blacklist();
+  # 滅亡しても所属国のIDは残る. 国3は一覧にない
+  is create_command(player => { country_id => 3 })->try_execute(), undef;
+};
+
 subtest '存在しない国へは仕官できない' => sub {
   store_blacklist();
   is create_command(player_command => { extra_3 => 99 })->try_execute(), 'その国へは仕官できません。';

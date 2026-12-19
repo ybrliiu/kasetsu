@@ -99,8 +99,8 @@ install_method _shift_player_command => InstanceOf[PlayerDTO], InstanceOf[Player
 
 __END__
 
-無所属国の判定ロジックをどこにまとめるか Core::Player::WithCountryRole を作ってそこで?
 BattleCommand実装
+Battle/
 requires_condition_on_execute なコマンドの仕組み考える AssembleUnit に適用
 コマンドのリファクタ RecruitPlayer, DefendTown ロジックを apply_effect に寄せる
 すべてのapply_effectの最後でPlayerLoggerにログを残しているのなら...返り値をMaybe[Str]にしてRoleの方でログ出してもいいかも, ただその場合Battleだけ扱いが難しい AssembleUnitも

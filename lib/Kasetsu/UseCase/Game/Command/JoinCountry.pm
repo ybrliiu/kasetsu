@@ -5,6 +5,7 @@ use namespace::autoclean;
 
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use constant CountryDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Country';
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor::PlayerWithCountry';
 
 with 'Kasetsu::UseCase::Game::Command::Role';
 
@@ -13,17 +14,19 @@ use Kasetsu::UseCase::Core::Logger qw( log_game );
 
 sub target_country_id($self) { $self->player_command->extra_3 }
 
+has countries => (
+  is      => 'ro',
+  isa     => ArrayRef[ InstanceOf[CountryDTO] ],
+  lazy    => 1,
+  builder => sub ($self) { TextDatabase->database->get_collection('countries')->fetch_all_rows() },
+);
+
 has target_country => (
   is      => 'ro',
   isa     => Maybe[ InstanceOf[CountryDTO] ],
   lazy    => 1,
-  builder => '_build_target_country',
+  builder => sub ($self) { first { $_->id == $self->target_country_id } $self->countries->@* },
 );
-
-install_method _build_target_country => [], Maybe[ InstanceOf[CountryDTO] ], sub ($self) {
-  my @countries = TextDatabase->database->get_collection('countries')->fetch_all_rows()->@*;
-  first { $_->id == $self->target_country_id } @countries;
-};
 
 has is_blacklisted_player => (
   is      => 'ro',
@@ -41,18 +44,20 @@ install_method _build_is_blacklisted_player => [], Bool, sub ($self) {
 };
 
 install_method on_try_execute => [], Maybe[Str], sub ($self) {
-  if ( $self->player->country_id != 0 ) {
+  my $player_with_country = PlayerWithCountry->new(
+    player    => $self->player,
+    countries => $self->countries,
+  );
+  if ( $player_with_country->has_country ) {
     return '無所属国でなければ仕官できません。';
   }
   if ( !defined $self->target_country ) {
     return 'その国へは仕官できません。';
   }
-  elsif ( $self->is_blacklisted_player ) {
+  if ( $self->is_blacklisted_player ) {
     return $self->target_country->name . 'へ仕官は拒否されました';
   }
-  else {
-    return undef;
-  }
+  return undef;
 };
 
 BEGIN {

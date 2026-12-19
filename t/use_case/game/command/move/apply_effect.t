@@ -41,6 +41,7 @@ $towns_file->store_all_rows([
   } 0 .. $#town_positions
 ]);
 
+# プレイヤーは国1に所属している
 my sub create_command ($destination_name, %player_params) {
   @log_messages = ();
 
@@ -54,6 +55,7 @@ my sub create_command ($destination_name, %player_params) {
 
   Move->new(
     towns_file     => $towns_file,
+    countries      => [ DTOFactory->create(countries => { id => 1, name => '魏' }) ],
     # 移動先の都市は extra_3 に保存されている
     player_command => DTOFactory->create(player_commands => { extra_3 => $town_index_of_name{$destination_name} }),
     command        => CommandDTO->new(id => 20),
@@ -92,13 +94,7 @@ subtest '縦横と斜めに隣り合う都市へ移動できる' => sub {
 };
 
 subtest '隣り合っていない都市へは移動できない' => sub {
-  for my $case (
-    { name => '洛陽',           distance => 0 },
-    { name => '右に2つ',        distance => 2 },
-    { name => '下に2つ',        distance => 2 },
-    { name => '右に1つ下に2つ', distance => 2 },
-  ) {
-    my ($name, $distance) = $case->@{qw( name distance )};
+  for my $name (qw( 洛陽 右に2つ 下に2つ 右に1つ下に2つ )) {
     subtest $name => sub {
       my $command = create_command($name);
 
@@ -108,13 +104,24 @@ subtest '隣り合っていない都市へは移動できない' => sub {
       is $player->town_index, $town_index_of_name{洛陽}, '滞在している都市は変わらない';
       is $player->contribution, 100, '貢献値は上がらない';
       is $player->abilities->leadership->exp, 0, '統率力の経験値は上がらない';
-      is \@log_messages, ["${name}へ移動できません。現在位置:洛陽、距離:${distance}"];
+      is \@log_messages, ["${name}へ移動できません。現在位置:洛陽"];
     };
   }
 };
 
 subtest '無所属のプレイヤーは移動しても貢献値が上がらない' => sub {
   my $command = create_command('右', country_id => 0);
+
+  $command->apply_effect();
+
+  my $player = $command->player;
+  is $player->town_index, $town_index_of_name{右}, '移動はできる';
+  is $player->contribution, 100, '貢献値は上がらない';
+  is $player->abilities->leadership->exp, 1, '統率力の経験値は上がる';
+};
+
+subtest '所属している国が滅亡していると移動しても貢献値が上がらない' => sub {
+  my $command = create_command('右', country_id => 2);
 
   $command->apply_effect();
 
