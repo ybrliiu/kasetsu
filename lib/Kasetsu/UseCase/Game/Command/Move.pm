@@ -11,6 +11,7 @@ use aliased 'Kasetsu::UseCase::Game::CommandExecutor::PlayerWithCountry';
 use constant CountryDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Country';
 
 use List::Util qw( max );
+use Kasetsu::UseCase::Game::CommandExecutor::TownAdjacency qw( are_adjacent );
 
 has countries => (
   is      => 'ro',
@@ -32,8 +33,7 @@ BEGIN {
 
     my $town_index_to_move = $self->player_command->extra_3;
     my $town_to_move = $self->towns_file->fetch_row_by_index($town_index_to_move);
-    my $distance = max( abs($current_town->x - $town_to_move->x), abs($current_town->y - $town_to_move->y) );
-    if ($distance == 1) {
+    if ( are_adjacent($current_town, $town_to_move) ) {
       $player->town_index($town_to_move->index);
       my $player_with_country = PlayerWithCountry->new(
         player => $player,
