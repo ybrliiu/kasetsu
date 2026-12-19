@@ -35,6 +35,9 @@ install_method on_try_execute => [], Maybe[Str], sub ($self) {
   elsif ( $player->money < $soldier->price * $self->conscript_soldier_count ) {
     '【軍事】:所持金がたりません。';
   }
+  elsif ( $player->town->technology < $soldier->required_technology ) {
+    '【軍事】:技術がたりません。';
+  }
   # XXX: オリジナル実装では農民が足りるかどうかの判定を conscript_soldier_count * 10 でしていた
   # 移植版では実際に減少させる conscript_soldier_count * 5 と合わせている
   elsif ( $player->town->farmer < $self->conscript_soldier_count * 5 ) {

@@ -12,10 +12,10 @@ use aliased 'Kasetsu::UseCase::Game::Command::Conscript';
 use Time::Piece;
 
 # 0: 雑兵, 1: 弓兵
-my %price_of_soldier_id =
-  map { $_->id => $_->price } PerlFileDatabase->database->get_file('soldiers')->get_all_rows()->@*;
+my %soldier_of_id = map { $_->id => $_ } PerlFileDatabase->database->get_file('soldiers')->get_all_rows()->@*;
+my $archer_required_technology = $soldier_of_id{1}->required_technology;
 
-# 今の兵種は 0 (雑兵)
+# 今の兵種は 0 (雑兵). 滞在している都市の技術では雑兵しか徴兵できない
 my sub create_command (%args) {
   my $player_dto = DTOFactory->create(players => {
     id            => 'player',
@@ -34,7 +34,7 @@ my sub create_command (%args) {
     }),
     command        => CommandDTO->new(id => 10, money_cost => 0, rice_cost => 0, requires_own_town_to_execute => 0),
     player         => CommandExecutorPlayer->new(dto => $player_dto, towns => [
-      DTOFactory->create(towns => { index => 0, farmer => 1000, loyalty => 50, ($args{town} // {})->%* }),
+      DTOFactory->create(towns => { index => 0, farmer => 1000, loyalty => 50, technology => 0, ($args{town} // {})->%* }),
     ]),
     player_logger  => PlayerLogger->new(
       player    => $player_dto,
@@ -51,13 +51,25 @@ subtest '条件を満たせば徴兵できる' => sub {
 subtest '兵士数が最大' => sub {
   my %player = (soldier_count => 60);
   is create_command(player => \%player)->try_execute(), '【軍事】:兵士数が最大です。';
-  is create_command(player => \%player, player_command => { extra_2 => 1 })->try_execute(), undef, '別の兵種なら徴兵できる';
+  is create_command(
+    player         => \%player,
+    player_command => { extra_2 => 1 },
+    town           => { technology => $archer_required_technology },
+  )->try_execute(), undef, '別の兵種なら徴兵できる';
 };
 
 subtest '資金' => sub {
-  my $cost = $price_of_soldier_id{0} * 30;
+  my $cost = $soldier_of_id{0}->price * 30;
   is create_command(player => { money => $cost })->try_execute(), undef, '費用とちょうど同じなら徴兵できる';
   is create_command(player => { money => $cost - 1 })->try_execute(), '【軍事】:所持金がたりません。';
+};
+
+subtest '技術' => sub {
+  my %player_command = (extra_2 => 1);
+  is create_command(player_command => \%player_command, town => { technology => $archer_required_technology })->try_execute(), undef,
+    '兵種に必要な技術とちょうど同じなら徴兵できる';
+  is create_command(player_command => \%player_command, town => { technology => $archer_required_technology - 1 })->try_execute(),
+    '【軍事】:技術がたりません。';
 };
 
 subtest '農民' => sub {

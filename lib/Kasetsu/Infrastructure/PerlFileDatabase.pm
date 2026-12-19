@@ -26,9 +26,12 @@ file {
   record {
     dto_class 'Kasetsu::Infrastructure::PerlFileDatabase::DTO::Soldier';
     attribute index => Int;
-    column id      => Int;
-    column name_ja => Str;
-    column price   => Int;
+    column id                  => Int;
+    column name_ja             => Str;
+    column price               => Int;
+    column required_technology => Int;
+    column attack_power        => Str;
+    column defense_power       => Str;
   };
 };
 
