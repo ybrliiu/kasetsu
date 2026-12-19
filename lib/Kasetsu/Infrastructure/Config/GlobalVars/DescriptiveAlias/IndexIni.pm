@@ -19,6 +19,9 @@ sub MAX_FARMER { $INDEX_INI->{NOU_MAX} }
 # 階級アップに必要な階級値
 sub POINTS_TO_NEXT_RANK { $INDEX_INI->{LANK} }
 
+# 戦争禁止期間(建国後〜ヶ月)
+sub PROTECTION_MONTHS_AFTER_FOUNDING { $INDEX_INI->{BATTLE_STOP} }
+
 # 階級のリスト
 sub RANKS { $INDEX_INI->{LANK_LIST} }
 

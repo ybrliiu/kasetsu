@@ -40,7 +40,7 @@ install_method _create_null_country_dto => [], InstanceOf[CountryDTO], sub ($sel
     id                     => 0,
     name                   => '無所属',
     color_id               => 0,
-    months_after_establish => 0,
+    months_since_founding => 0,
   );
 };
 

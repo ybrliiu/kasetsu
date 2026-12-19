@@ -19,7 +19,7 @@ my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] )
 my $updater_mock = mock Updater, => (
   track => 1,
   override => [
-    _increment_months_after_establish_of_countries => sub {},
+    _increment_months_since_founding_of_countries => sub {},
     _fluctuate_towns_rice_price => sub {},
     _flow_towns_farmer => sub {},
   ],

@@ -153,7 +153,7 @@ multiple_rows_file countries => collection {
     column id                     => ( is => 'ro', isa => Int );
     column name                   => ( is => 'rw', isa => Str );
     column color_id               => ( is => 'rw', isa => Int );
-    column months_after_establish => ( is => 'rw', isa => Int );
+    column months_since_founding => ( is => 'rw', isa => Int );
     column king_player_id         => ( is => 'ro', isa => Str );
     column command                => ( is => 'rw', isa => Str );
     nested_column player_id_of_position => (

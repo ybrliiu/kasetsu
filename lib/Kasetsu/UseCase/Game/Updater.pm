@@ -46,7 +46,7 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
     $db->get_collection('player_update_logs')->append_row($player_update_log);
   }
 
-  $class->_increment_months_after_establish_of_countries();
+  $class->_increment_months_since_founding_of_countries();
 
   if ($game_date->month == 1) {
     log_game($game_date->month . '月:<font color=orange>税金</font>で各武将に給与が支払われました。', $time);
@@ -67,11 +67,11 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
 
 };
 
-sub _increment_months_after_establish_of_countries($class) {
+sub _increment_months_since_founding_of_countries($class) {
   my $countries_file = TextDatabase->database->get_collection('countries');
   my $countries = $countries_file->fetch_all_rows();
   for my $country (@$countries) {
-    $country->months_after_establish( $country->months_after_establish + 1 );
+    $country->months_since_founding( $country->months_since_founding + 1 );
   }
   $countries_file->store_all_rows($countries);
 }

@@ -17,7 +17,7 @@ use aliased 'Kasetsu::UseCase::Game::Command::DistributeRice';
 use aliased 'Kasetsu::UseCase::Game::Command::Conscript';
 use aliased 'Kasetsu::UseCase::Game::Command::TrainSoldiers';
 use aliased 'Kasetsu::UseCase::Game::Command::DefendTown';
-# use aliased 'Kasetsu::UseCase::Game::Command::Battle';
+use aliased 'Kasetsu::UseCase::Game::Command::Battle';
 use aliased 'Kasetsu::UseCase::Game::Command::TradeRice';
 use aliased 'Kasetsu::UseCase::Game::Command::Move';
 use aliased 'Kasetsu::UseCase::Game::Command::JoinCountry';
@@ -47,7 +47,7 @@ install_method execute => [ InstanceOf[PlayerDTO], InstanceOf[PlayerLogger] ], A
     10 => Conscript,
     11 => TrainSoldiers,
     12 => DefendTown,
-    # 18 => Battle,
+    18 => Battle,
     19 => TradeRice,
     20 => Move,
     21 => JoinCountry,
@@ -99,8 +99,6 @@ install_method _shift_player_command => InstanceOf[PlayerDTO], InstanceOf[Player
 
 __END__
 
-BattleCommand実装
-Battle/
 requires_condition_on_execute なコマンドの仕組み考える AssembleUnit に適用
 コマンドのリファクタ RecruitPlayer, DefendTown ロジックを apply_effect に寄せる
 すべてのapply_effectの最後でPlayerLoggerにログを残しているのなら...返り値をMaybe[Str]にしてRoleの方でログ出してもいいかも, ただその場合Battleだけ扱いが難しい AssembleUnitも
