@@ -9,7 +9,10 @@
 #################################################################
 
 use FindBin;
+use File::Spec;
 use lib $FindBin::Bin;
+use lib File::Spec->catfile($FindBin::Bin, '../lib');
+use CGI::Carp qw( fatalsToBrowser );
 
 require 'jcode.pl';
 require './ini_file/index.ini';

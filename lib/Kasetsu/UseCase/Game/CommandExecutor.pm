@@ -99,6 +99,5 @@ install_method _shift_player_command => InstanceOf[PlayerDTO], InstanceOf[Player
 
 __END__
 
-Adjancency クラスメソッドにする
 コマンドのリファクタ RecruitPlayer ロジックを apply_effect に寄せる
 

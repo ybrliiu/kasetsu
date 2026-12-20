@@ -11,6 +11,7 @@ use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::Inde
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor';
 use Time::Piece;
 use File::Temp;
 use File::Spec;
@@ -30,6 +31,10 @@ my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] )
 my $lock_temp_dir = File::Temp->newdir();
 my $lock_dir = File::Spec->catdir("$lock_temp_dir", 'lockdir');
 my $_locker_mock = mock ProcessExclusiveLocker, => ( override => [ dirname => sub { $lock_dir } ] );
+
+my $command_executor_mock = mock CommandExecutor, => (
+  override => [ execute => sub {} ],
+);
 
 # 給料の受取と昇格処理は呼び出しを記録するだけにする
 my $salary_receiver_mock = mock SalaryReceiver, => (

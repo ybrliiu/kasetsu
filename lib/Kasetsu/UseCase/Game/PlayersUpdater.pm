@@ -8,15 +8,18 @@ use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
+use constant PlayerUpdateLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerUpdateLog';
 
 use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
 use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor';
 
 use Time::Piece;
 use File::Spec;
 use Kasetsu::Home qw( detect_home_dir );
 use Kasetsu::UseCase::Core::Logger qw( log_game );
+use Encode qw( decode_utf8 );
 
 install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
 
@@ -78,8 +81,8 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
       $player->command_execute_at( $player->command_execute_at + IndexIni->UPDATE_TIME_PER_TURN );
       $player_file->store_row($player);
 
-      # コマンドデータオープン
-      # 各コマンドの実行
+      # コマンド実行
+      CommandExecutor->execute($player, $player_logger);
 
       if ( $player->idle_turns > IndexIni->MAX_IDLE_TURN ) {
         $class->_delete_idle_player($player);
@@ -87,9 +90,17 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
         next;
       }
 
-      # 兵士への米支払い + 脱走処理
-      # 各能力の上昇処理
-      # プレイヤー更新ログへの記録
+      $class->_pay_rice_to_soldiers($player, $player_logger);
+
+      if ( IndexIni->IS_PLAYER_UPDATE_LOG_AVAILABLE ) {
+        my $executed_at = localtime($player->command_execute_at);
+        my $msg = $player->name . 'を更新 ' . "(@{[ decode_utf8 $executed_at->strftime('%d日 %H:%M:%S') ]})";
+        my $player_update_log = PlayerUpdateLogDTO->new(line => $msg);
+        $db->get_collection('player_update_logs')->append_row($player_update_log);
+      }
+
+      # プレイヤーデータの更新を保存
+      $player_file->store_row($player);
     }
   }
   catch($e) {
@@ -135,38 +146,18 @@ install_method _delete_idle_player => InstanceOf[PlayerDTO], Any, sub ($class, $
   $player_command_file->delete();
 };
 
+install_method _pay_rice_to_soldiers => [
+  InstanceOf[PlayerDTO], InstanceOf[PlayerLogger]
+], Any, sub ($class, $player, $player_logger) {
+  $player->rice( $player->rice - $player->soldier_count );
+  if ($player->rice < 0) {
+    $player->rice(0);
+    $player->soldier_count(0);
+    $player_logger->log_with_month('<font color=red>【脱走】</font>:米を支払えず兵が脱走しました！');
+  }
+};
+
 1;
 
 __END__
-
-各月ごとのプレイヤーデータの更新処理
-
-構成内容
-- [x] ディレクトリロック
-- [x] 給料(金/米)の受取
-- [x] 階級の上昇
-- [x] command_execute_at の更新
-- 各コマンドの実行
-- 兵士への米支払い + 脱走処理
-- 各能力の上昇処理
-- プレイヤー更新ログへの記録
-
-各能力の上昇処理 こんな感じで?
-=for
-  PlayerWithAbilitiesGrowthRole
-    + abilities_growth: AbilitiesGrowth
-    - to_player_dto
-  AbilitiesGrowth
-    + force: AbilityGrowth
-    + intellect: AbilityGrowth
-    + leadership: AbilityGrowth
-    + popular:AbilityGrowth
-    - increment_exp(name)
-    - add_exp(name)
-  AbilityGrowth
-    + value
-    + exp
-    - increment_exp
-    - add_exp
-=cut
 
