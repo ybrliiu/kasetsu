@@ -6,8 +6,8 @@ use Test2::V0;
 use Kasetsu::Infrastructure::TextDatabase;
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::SalaryReceiver';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::PlayerWithRank';
 
 my $country_income = 0;
 my $max_salary = 99999;

@@ -6,7 +6,7 @@ use Test2::V0;
 use Kasetsu::Infrastructure::TextDatabase;
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::PlayerWithRank';
 
 my $points_to_next_rank = 100;
 my $ranks = [qw( rank0 rank1 rank2 rank3 )];

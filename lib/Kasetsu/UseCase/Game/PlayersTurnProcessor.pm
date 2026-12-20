@@ -1,4 +1,4 @@
-package Kasetsu::UseCase::Game::PlayersUpdater;
+package Kasetsu::UseCase::Game::PlayersTurnProcessor;
 use Kasetsu::Base;
 use namespace::autoclean;
 
@@ -8,11 +8,11 @@ use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
-use constant PlayerUpdateLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerUpdateLog';
+use constant PlayerTurnLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerTurnLog';
 
 use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::SalaryReceiver';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::RankUpService';
 use aliased 'Kasetsu::UseCase::Game::CommandExecutor';
 
 use Time::Piece;
@@ -21,11 +21,11 @@ use Kasetsu::Home qw( detect_home_dir );
 use Kasetsu::UseCase::Core::Logger qw( log_game );
 use Encode qw( decode_utf8 );
 
-install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
+install_method process => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
 
   # プレイヤー更新処理中に別プロセスが同じ処理を行わないようにディレクトリでロックする
   my $locker = do {
-    my $dir_path = File::Spec->catfile( detect_home_dir(), 'script', IndexIni->PLAYERS_UPDATER_LOCK_DIR );
+    my $dir_path = File::Spec->catfile( detect_home_dir(), 'script', IndexIni->PLAYERS_TURN_PROCESSOR_LOCK_DIR );
     ProcessExclusiveLocker->new(dirname => $dir_path);
   };
   $locker->lock();
@@ -92,11 +92,11 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
 
       $class->_pay_rice_to_soldiers($player, $player_logger);
 
-      if ( IndexIni->IS_PLAYER_UPDATE_LOG_AVAILABLE ) {
+      if ( IndexIni->IS_PLAYER_TURN_LOG_AVAILABLE ) {
         my $executed_at = localtime($player->command_execute_at);
         my $msg = $player->name . 'を更新 ' . "(@{[ decode_utf8 $executed_at->strftime('%d日 %H:%M:%S') ]})";
-        my $player_update_log = PlayerUpdateLogDTO->new(line => $msg);
-        $db->get_collection('player_update_logs')->append_row($player_update_log);
+        my $player_turn_log = PlayerTurnLogDTO->new(line => $msg);
+        $db->get_collection('player_turn_logs')->append_row($player_turn_log);
       }
 
       # プレイヤーデータの更新を保存

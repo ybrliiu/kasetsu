@@ -1,4 +1,4 @@
-package Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank;
+package Kasetsu::UseCase::Game::PlayersTurnProcessor::PlayerWithRank;
 use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;

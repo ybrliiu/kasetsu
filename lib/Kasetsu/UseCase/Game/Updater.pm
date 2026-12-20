@@ -6,7 +6,7 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
-use constant PlayerUpdateLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerUpdateLog';
+use constant PlayerTurnLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerTurnLog';
 
 use aliased 'Kasetsu::UseCase::Core::GameYM';
 use aliased 'Kasetsu::UseCase::Game::Updater::EventExecutor';
@@ -36,14 +36,14 @@ install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
   }
   $game_date_file->store_row($game_date);
 
-  if ( IndexIni->IS_PLAYER_UPDATE_LOG_AVAILABLE ) {
+  if ( IndexIni->IS_PLAYER_TURN_LOG_AVAILABLE ) {
     my $game_ym = GameYM->new(
       year_of_game_start => IndexIni->YEAR_OF_GAME_START,
       game_date_dto => $game_date,
     );
-    my $player_update_log =
-      PlayerUpdateLogDTO->new(line => "===============[@{[ $game_ym->format() ]}]=================");
-    $db->get_collection('player_update_logs')->append_row($player_update_log);
+    my $player_turn_log =
+      PlayerTurnLogDTO->new(line => "===============[@{[ $game_ym->format() ]}]=================");
+    $db->get_collection('player_turn_logs')->append_row($player_turn_log);
   }
 
   $class->_increment_months_since_founding_of_countries();

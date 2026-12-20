@@ -9,7 +9,7 @@ use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDat
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 
 use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::RankUpService';
 use Time::Piece;
 
 my ($db, $_temp_files) = DatabaseBuilder->build([qw( player_logs )]);

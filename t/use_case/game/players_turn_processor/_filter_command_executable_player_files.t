@@ -6,7 +6,7 @@ use aliased 'Test::Kasetsu::TextDatabase::DatabaseBuilder';
 use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor';
 use Time::Piece;
 
 my ($db, $_temp_files) = DatabaseBuilder->build([qw( players )]);
@@ -30,7 +30,7 @@ subtest '月の更新時刻より前かつ, 1ターン分の時間が経過し�
     create_player_and_file(b => $month_end_at),
     create_player_and_file(c => $month_end_at + 1),
   );
-  my $player_files = PlayersUpdater->_filter_command_executable_player_files({
+  my $player_files = PlayersTurnProcessor->_filter_command_executable_player_files({
     players_and_files => \@players_and_files,
     time              => Time::Piece->new($now),
     game_date         => $game_date,
@@ -49,7 +49,7 @@ subtest '1ターン分の時間が経過していないプレイヤーは除外'
     create_player_and_file(b => $time - $update_time),
     create_player_and_file(c => $time - $update_time + 1),
   );
-  my $player_files = PlayersUpdater->_filter_command_executable_player_files({
+  my $player_files = PlayersTurnProcessor->_filter_command_executable_player_files({
     players_and_files => \@players_and_files,
     time              => Time::Piece->new($time),
     game_date         => $game_date,

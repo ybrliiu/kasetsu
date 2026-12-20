@@ -6,7 +6,7 @@ use Test2::V0;
 use Kasetsu::Infrastructure::TextDatabase;
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor';
 
 my sub create_player ($country_id, $contribution) {
   PlayerDTO->new(country_id => $country_id, contribution => $contribution);
@@ -20,7 +20,7 @@ subtest '国ごとに貢献値を合計する' => sub {
     create_player(3, 0),
   ];
 
-  is PlayersUpdater->_calc_total_player_contribution_of_countries($players), +{
+  is PlayersTurnProcessor->_calc_total_player_contribution_of_countries($players), +{
     1 => 400,
     2 => 50,
     3 => 0,
@@ -28,7 +28,7 @@ subtest '国ごとに貢献値を合計する' => sub {
 };
 
 subtest 'プレイヤーがいない場合は空' => sub {
-  is PlayersUpdater->_calc_total_player_contribution_of_countries([]), +{};
+  is PlayersTurnProcessor->_calc_total_player_contribution_of_countries([]), +{};
 };
 
 done_testing;

@@ -1,4 +1,4 @@
-package Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver;
+package Kasetsu::UseCase::Game::PlayersTurnProcessor::SalaryReceiver;
 use Kasetsu::Base;
 use namespace::autoclean;
 
@@ -7,7 +7,7 @@ use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::Inde
 use constant TownDTO   => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::PlayerWithRank';
 
 use List::Util qw( sum0 min );
 use Types::Common::Numeric qw( PositiveInt PositiveOrZeroInt );

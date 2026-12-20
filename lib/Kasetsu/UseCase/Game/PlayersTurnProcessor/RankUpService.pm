@@ -1,4 +1,4 @@
-package Kasetsu::UseCase::Game::PlayersUpdater::RankUpService;
+package Kasetsu::UseCase::Game::PlayersTurnProcessor::RankUpService;
 use Kasetsu::Base;
 use namespace::autoclean;
 
@@ -6,7 +6,7 @@ use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::Inde
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
 use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::PlayerWithRank';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::PlayerWithRank';
 
 use Types::Common::Numeric qw( PositiveOrZeroInt );
 

@@ -84,12 +84,12 @@ directory player_commands => collection {
   };
 };
 
-# プレイヤー更新ログ
-log_file player_update_logs => collection {
+# プレイヤーターンログ
+log_file player_turn_logs => collection {
   path 'log_file/act_log.cgi';
   max_lines 800;
   record {
-    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerUpdateLog';
+    dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerTurnLog';
     column line => ( is => 'ro', isa => Str );
   };
 };

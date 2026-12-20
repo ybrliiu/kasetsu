@@ -5,7 +5,7 @@ use Kasetsu::Infrastructure::Config::GlobalVars qw( load );
 my $INDEX_INI = load('./script/ini_file/index.ini');
 
 # プレイヤー更新ログをとるかどうか
-sub IS_PLAYER_UPDATE_LOG_AVAILABLE { $INDEX_INI->{ACT_LOG} }
+sub IS_PLAYER_TURN_LOG_AVAILABLE { $INDEX_INI->{ACT_LOG} }
 
 # 1ターンあたりの更新時間（単位：秒）
 sub UPDATE_TIME_PER_TURN { $INDEX_INI->{TIME_REMAKE} }
@@ -26,7 +26,7 @@ sub PROTECTION_MONTHS_AFTER_FOUNDING { $INDEX_INI->{BATTLE_STOP} }
 sub RANKS { $INDEX_INI->{LANK_LIST} }
 
 # ロックファイル
-sub PLAYERS_UPDATER_LOCK_DIR { $INDEX_INI->{lockfile2} }
+sub PLAYERS_TURN_PROCESSOR_LOCK_DIR { $INDEX_INI->{lockfile2} }
 
 # 放置可能な最大ターン数 これを超えると自動削除
 sub MAX_IDLE_TURN { $INDEX_INI->{DEL_TURN} }

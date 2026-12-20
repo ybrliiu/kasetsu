@@ -6,7 +6,7 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::SalaryReceiver';
 
 my @towns = (
   TownDTO->new(index => 0, country_id => 1, farm => 1000, farmer => 10000, business => 9999),

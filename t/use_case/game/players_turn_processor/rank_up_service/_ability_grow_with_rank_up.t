@@ -6,7 +6,7 @@ use Test2::V0;
 use Kasetsu::Infrastructure::TextDatabase;
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::RankUpService';
 
 my $chosen_index;
 my $rank_up_service_mock = mock RankUpService, => (

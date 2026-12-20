@@ -2,7 +2,7 @@
 use Kasetsu::Base;
 use Test2::V0;
 
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::RankUpService';
 
 subtest '0 以上, 指定した数未満の整数を返す' => sub {
   my %count_of_index;

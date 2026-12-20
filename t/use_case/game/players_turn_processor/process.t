@@ -8,16 +8,16 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::ProcessExclusiveLocker';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater';
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::SalaryReceiver';
-use aliased 'Kasetsu::UseCase::Game::PlayersUpdater::RankUpService';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::SalaryReceiver';
+use aliased 'Kasetsu::UseCase::Game::PlayersTurnProcessor::RankUpService';
 use aliased 'Kasetsu::UseCase::Game::CommandExecutor';
 use Time::Piece;
 use File::Temp;
 use File::Spec;
 
 # 給料の計算, 昇格処理, 国ごとの貢献値の合計, コマンド実行対象の判定はそれぞれの単体テストで確認しているため,
-# ここでは update がそれらをどう呼び出し, 結果をどう扱うかを確認する
+# ここでは process がそれらをどう呼び出し, 結果をどう扱うかを確認する
 
 my ($db, $_temp_files) = DatabaseBuilder->build([qw( players towns game_date player_logs player_commands game_log )]);
 my $players_dir = $db->get_collection('players');
@@ -129,7 +129,7 @@ my sub rank_up_player_ids () {
 subtest '1月' => sub {
   setup(1);
 
-  PlayersUpdater->update($time);
+  PlayersTurnProcessor->process($time);
 
   is salary_calls('receive_salary_in_money'), [ [ a => 800 ], [ b => 800 ], [ c => 1 ] ], 'コマンド実行対象のプレイヤーが, 所属国の貢献値合計(0の場合は1)で金の給料を受け取る';
   is salary_calls('receive_salary_in_rice'), [], '米の給料は受け取らない';
@@ -148,7 +148,7 @@ subtest '1月' => sub {
 subtest '7月' => sub {
   setup(7);
 
-  PlayersUpdater->update($time);
+  PlayersTurnProcessor->process($time);
 
   is salary_calls('receive_salary_in_rice'), [ [ a => 800 ], [ b => 800 ], [ c => 1 ] ], 'コマンド実行対象のプレイヤーが, 所属国の貢献値合計(0の場合は1)で米の給料を受け取る';
   is salary_calls('receive_salary_in_money'), [], '金の給料は受け取らない';
@@ -166,7 +166,7 @@ subtest '7月' => sub {
 subtest '1, 7月以外' => sub {
   setup(3);
 
-  PlayersUpdater->update($time);
+  PlayersTurnProcessor->process($time);
 
   is $salary_receiver_mock->sub_tracking, {}, '給料の受取は行われない';
   is $rank_up_service_mock->sub_tracking, {}, '昇格処理は行われない';
@@ -178,7 +178,7 @@ subtest '1, 7月以外' => sub {
 subtest 'コマンド実行対象のプレイヤーのみ command_execute_at が1ターン分進む' => sub {
   setup(3);
 
-  PlayersUpdater->update($time);
+  PlayersTurnProcessor->process($time);
 
   is fetch_player($_)->command_execute_at, $executable_at + $update_time, $_ for qw( a b c );
   is fetch_player('z')->command_execute_at, $month_end_at, '対象外のプレイヤーは変わらない';
@@ -202,7 +202,7 @@ subtest '放置プレイヤーの削除' => sub {
   # コマンド実行対象外
   set_idle_turns(z => $max_idle_turn + 1);
 
-  ok lives { PlayersUpdater->update($time) }, '例外が発生しない' or note $@;
+  ok lives { PlayersTurnProcessor->process($time) }, '例外が発生しない' or note $@;
 
   ok !$players_dir->file_of_id('a')->is_exists, '放置ターン数が最大値を超えたプレイヤーは削除される';
   ok $players_dir->file_of_id('b')->is_exists, '最大値ちょうどのプレイヤーは削除されない';
@@ -218,7 +218,7 @@ subtest 'ロック' => sub {
   subtest '更新後はロックが解除される' => sub {
     setup(1);
 
-    PlayersUpdater->update($time);
+    PlayersTurnProcessor->process($time);
 
     ok !-e $lock_dir;
 
@@ -229,7 +229,7 @@ subtest 'ロック' => sub {
     setup(1);
     my $_mock = mock SalaryReceiver, => ( override => [ receive_salary_in_money => sub { die "error\n" } ] );
 
-    like dies { PlayersUpdater->update($time) }, qr/^error/, '例外はそのまま投げられる';
+    like dies { PlayersTurnProcessor->process($time) }, qr/^error/, '例外はそのまま投げられる';
     ok !-e $lock_dir;
 
     teardown();
@@ -239,7 +239,7 @@ subtest 'ロック' => sub {
     setup(1);
     mkdir $lock_dir or die $!;
 
-    like dies { PlayersUpdater->update($time) }, qr/排他ロックを取得できませんでした/;
+    like dies { PlayersTurnProcessor->process($time) }, qr/排他ロックを取得できませんでした/;
     is $salary_receiver_mock->sub_tracking, {}, '更新処理は行われない';
 
     rmdir $lock_dir;

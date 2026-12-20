@@ -12,7 +12,7 @@ use aliased 'Kasetsu::UseCase::Game::Updater::EventExecutor';
 use Time::Piece;
 
 my ($db, $_temp_files) =
-  DatabaseBuilder->build([qw( towns game_date player_update_logs game_log game_summary_log )]);
+  DatabaseBuilder->build([qw( towns game_date player_turn_logs game_log game_summary_log )]);
 my $towns_file = $db->get_collection('towns');
 my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] );
 
@@ -99,16 +99,16 @@ subtest 'プレイヤー更新ログが有効な場合' => sub {
     month => 2,
     month_end_at => $unix_time,
   }));
-  my $_index_ini_mock = mock IndexIni, => (override => [ IS_PLAYER_UPDATE_LOG_AVAILABLE => sub { 1 } ]);
+  my $_index_ini_mock = mock IndexIni, => (override => [ IS_PLAYER_TURN_LOG_AVAILABLE => sub { 1 } ]);
 
   Updater->update($time + IndexIni->UPDATE_TIME_PER_TURN + 1);
 
   my $game_date = $game_date_file->fetch_row();
   is $game_date->month, 3, '月が進む';
 
-  my $player_update_logs_file = $db->get_collection('player_update_logs');
+  my $player_turn_logs_file = $db->get_collection('player_turn_logs');
   like(
-    $player_update_logs_file->fetch_all_rows()->[0]->line,
+    $player_turn_logs_file->fetch_all_rows()->[0]->line,
     qr/^===============\[\d+年03月\]=================$/,
     '更新ログが残る'
   );
