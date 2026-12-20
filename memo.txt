@@ -1,7 +1,7 @@
 # ロードマップ
 1. [x] 更新処理系の移植
-- [x] Game::Updater - index.cgi 
-- [x] Game::PlayerUpdater - check_com.cgi
+- [x] Game::MonthProcessor - index.cgi 
+- [x] Game::PlayersTurnProcessor - check_com.cgi
 - [x] Game::CommandExecutor - check_com.cgi
 - index.cgi 書き直し
 2. ユーザ登録部分の実装(Register)

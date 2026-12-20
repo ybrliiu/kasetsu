@@ -1,4 +1,4 @@
-package Kasetsu::UseCase::Game::Updater;
+package Kasetsu::UseCase::Game::MonthProcessor;
 use Kasetsu::Base;
 use namespace::autoclean;
 
@@ -9,12 +9,12 @@ use constant TownDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Town';
 use constant PlayerTurnLogDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::PlayerTurnLog';
 
 use aliased 'Kasetsu::UseCase::Core::GameYM';
-use aliased 'Kasetsu::UseCase::Game::Updater::EventExecutor';
+use aliased 'Kasetsu::UseCase::Game::MonthProcessor::EventExecutor';
 
 use List::Util qw( max min );
 use Kasetsu::UseCase::Core::Logger qw( log_game );
 
-install_method update => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
+install_method process => InstanceOf['Time::Piece'], Any, sub ($class, $time) {
   my $db = TextDatabase->database;
   my $game_date_file = $db->get_collection('game_date');
   my $game_date = $game_date_file->fetch_row();

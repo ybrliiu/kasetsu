@@ -5,7 +5,7 @@ use aliased 'Test::Kasetsu::TextDatabase::DatabaseBuilder';
 use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 
-use aliased 'Kasetsu::UseCase::Game::Updater::EventExecutor';
+use aliased 'Kasetsu::UseCase::Game::MonthProcessor::EventExecutor';
 use Time::Piece;
 
 my ($db, $_temp_files) = DatabaseBuilder->build([qw( towns game_date game_log game_summary_log )]);

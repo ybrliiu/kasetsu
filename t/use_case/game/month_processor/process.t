@@ -7,8 +7,8 @@ use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::Config::GlobalVars::DescriptiveAlias::IndexIni';
 use constant GameDateDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::GameDate';
 
-use aliased 'Kasetsu::UseCase::Game::Updater';
-use aliased 'Kasetsu::UseCase::Game::Updater::EventExecutor';
+use aliased 'Kasetsu::UseCase::Game::MonthProcessor';
+use aliased 'Kasetsu::UseCase::Game::MonthProcessor::EventExecutor';
 use Time::Piece;
 
 my ($db, $_temp_files) =
@@ -16,7 +16,7 @@ my ($db, $_temp_files) =
 my $towns_file = $db->get_collection('towns');
 my $_db_mock = mock TextDatabase, => ( override => [ database => sub { $db } ] );
 
-my $updater_mock = mock Updater, => (
+my $month_processor_mock = mock MonthProcessor, => (
   track => 1,
   override => [
     _increment_months_since_founding_of_countries => sub {},
@@ -37,7 +37,7 @@ subtest 'ゲームの更新時刻を迎えていない場合は何もしない' 
     month_end_at => $unix_time,
   }));
 
-  Updater->update($time);
+  MonthProcessor->process($time);
 
   my $game_date = $game_date_file->fetch_row();
   is $game_date->month, 3, '更新処理は進まないので月もそのまま';
@@ -52,7 +52,7 @@ subtest 'ゲームの更新時刻を迎えている場合' => sub {
     month_end_at => $unix_time,
   }));
 
-  Updater->update($time + IndexIni->UPDATE_TIME_PER_TURN + 1);
+  MonthProcessor->process($time + IndexIni->UPDATE_TIME_PER_TURN + 1);
 
   my $game_date = $game_date_file->fetch_row();
   is $game_date->month, 3, '月が進む';
@@ -68,7 +68,7 @@ subtest 'ゲーム開始直後の場合' => sub {
     month_end_at => 0,
   }));
 
-  Updater->update($time);
+  MonthProcessor->process($time);
 
   my $game_date = $game_date_file->fetch_row();
   is $game_date, object {
@@ -88,7 +88,7 @@ subtest 'ゲーム開始直後の場合' => sub {
     '1月の更新なので給与が支払われる',
   );
 
-  is $updater_mock->sub_tracking->{_fluctuate_towns_rice_price}->@*, 1, '1月の更新なので町の相場変動処理が行われる';
+  is $month_processor_mock->sub_tracking->{_fluctuate_towns_rice_price}->@*, 1, '1月の更新なので町の相場変動処理が行われる';
 
   $game_date_file->delete();
 };
@@ -101,7 +101,7 @@ subtest 'プレイヤー更新ログが有効な場合' => sub {
   }));
   my $_index_ini_mock = mock IndexIni, => (override => [ IS_PLAYER_TURN_LOG_AVAILABLE => sub { 1 } ]);
 
-  Updater->update($time + IndexIni->UPDATE_TIME_PER_TURN + 1);
+  MonthProcessor->process($time + IndexIni->UPDATE_TIME_PER_TURN + 1);
 
   my $game_date = $game_date_file->fetch_row();
   is $game_date->month, 3, '月が進む';
