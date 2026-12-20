@@ -16,6 +16,8 @@ my $_player_logger_mock = mock PlayerLogger, => (
   override => [ log_with_month => sub ($self, $message) { push @log_messages, $message } ],
 );
 
+$SIG{__DIE__} = \&Carp::confess;
+
 my sub create_command (%args) {
   @log_messages = ();
 
@@ -39,6 +41,7 @@ my sub create_command (%args) {
       game_date => DTOFactory->create(game_date => { month => 3 }),
       time      => Time::Piece->strptime('2026-12-12 10:20:30', '%Y-%m-%d %H:%M:%S'),
     ),
+    town_defenders => [],
   );
 }
 

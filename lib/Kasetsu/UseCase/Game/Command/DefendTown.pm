@@ -6,6 +6,7 @@ use namespace::autoclean;
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::MultipleRowsFile';
 use constant TownDefenderDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::TownDefender';
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor::TownDefenders';
 
 with 'Kasetsu::UseCase::Game::Command::Role';
 
@@ -17,17 +18,10 @@ has town_defenders_file => (
 );
 
 has town_defenders => (
-  is      => 'ro',
+  is      => 'rw',
   isa     => ArrayRef[ InstanceOf[TownDefenderDTO] ],
   lazy    => 1,
   builder => sub ($self) { $self->town_defenders_file->fetch_all_rows() },
-);
-
-has updated_town_defenders => (
-  is      => 'ro',
-  isa     => ArrayRef[ InstanceOf[TownDefenderDTO] ],
-  lazy    => 1,
-  builder => '_build_updated_town_defenders',
 );
 
 install_method on_try_execute => [], Maybe[Str], sub ($self) {
@@ -39,24 +33,10 @@ install_method on_try_execute => [], Maybe[Str], sub ($self) {
   }
 };
 
-install_method _build_updated_town_defenders => [], ArrayRef[ InstanceOf[TownDefenderDTO] ], sub ($self) {
-  my $player = $self->player;
-  my @updated_town_defenders = (
-    TownDefenderDTO->new(
-      player_id         => $player->id,
-      player_name       => $player->name,
-      town_index        => $player->town_index,
-      _unknown          => 0,
-      player_country_id => $player->country_id,
-    ),
-    ( grep { $_->player_id ne $player->id } $self->town_defenders->@* ),
-  );
-  return \@updated_town_defenders;
-};
-
 BEGIN {
   install_method apply_effect => [], Any, sub ($self) {
     my $player = $self->player;
+    $self->town_defenders( TownDefenders->add_to_front($self->town_defenders, $player) );
     $player->contribution($player->contribution + 25);
     $player->abilities->leadership->increment_exp();
     $self->player_logger->log_with_month($player->town->name . 'の守備につきました。');
@@ -64,7 +44,7 @@ BEGIN {
 }
 
 install_method store => [], Any, sub ($self) {
-  $self->town_defenders_file->store_all_rows($self->updated_town_defenders);
+  $self->town_defenders_file->store_all_rows($self->town_defenders);
 };
 
 __PACKAGE__->meta->make_immutable;

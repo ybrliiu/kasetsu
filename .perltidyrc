@@ -1,0 +1,4 @@
+# インデントはスペース2個
+--indent-columns=2
+# 行の途中で折り返したときのインデントも2個にそろえる
+--continuation-indentation=2
