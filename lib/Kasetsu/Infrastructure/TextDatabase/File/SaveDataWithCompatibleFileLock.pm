@@ -3,7 +3,7 @@ use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 
-use List::Util qw( any );
+use List::Util qw( all );
 use Path::Tiny qw( path );
 
 has path_str => (
@@ -52,17 +52,11 @@ sub tmpfiles {
 sub is_locked {
   my $self = shift;
 
-  my @tmpfiles = $self->tmpfiles->@*;
-  my @remains_files = grep {
-    my $path = $_;
-    any { $_ eq $path } @tmpfiles;
-  } $self->path->parent->children;
-
+  my @remains_files = grep { $_->exists } $self->tmpfiles->@*;
   return !!0 unless @remains_files;
 
-  my $mtime   = $self->lockfile_path->exists ? $self->lockfile_path->stat->mtime : 0;
-  my $at_last = time - $mtime - 10;
-  if ($mtime && 0 < $at_last) {
+  my @mtimes = map { $_->stat->mtime } @remains_files;
+  if ( all { 0 < time - $_ - 60 } @mtimes ) {
     $self->unlock();
     0;
   }

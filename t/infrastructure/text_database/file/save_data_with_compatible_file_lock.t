@@ -33,8 +33,8 @@ subtest 'is_locked' => sub {
     $file->unlock();
   };
   
-  subtest '10秒経ったら前のファイル書き込み処理が完了したとみなしてロック解除される' => sub {
-    $file->lockfile_path->touch(time - 11);
+  subtest '60秒経ったら前のファイル書き込み処理が完了したとみなしてロック解除される' => sub {
+    $file->lockfile_path->touch(time - 61);
     ok !$file->is_locked();
   };
 

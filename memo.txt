@@ -4,6 +4,7 @@
 - [x] Game::PlayersTurnProcessor - check_com.cgi
 - [x] Game::CommandExecutor - check_com.cgi
 - index.cgi 書き直し
+- 専用BBS作るか?
 2. ユーザ登録部分の実装(Register)
 3. status.cgi(Player)
 4. ログイン中各ページの実装(Player)
