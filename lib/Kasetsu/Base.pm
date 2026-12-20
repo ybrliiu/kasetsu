@@ -10,6 +10,7 @@ our @IMPORT_MODULES = (
   'utf8',
   '-bareword::filehandles',
   'strictures'             => [ version => 2 ],
+  'warnings'               => [ NONFATAL => 'utf8' ],
   'feature'                => [qw( :5.44 )],
   'Type::Params'           => [qw( compile compile_named Invocant )],
   'Types::Standard'        => [qw( -types )],

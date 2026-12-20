@@ -115,6 +115,7 @@ sub BATTLE {
 			$katt = int(($kstr + $karmdmg + $katt_add + $katt_add2 - $eatt_def - int($egat / 2.5))/8);
 			if($katt < 0){$katt = 0;}
 			$eatt = int(($estr + $earmdmg + $eatt_add - $katt_def - int($kgat / 2.5))/8);
+            # 減らした兵数 最終的に /2 した値を貢献値に追加し、攻城戦の場合は同じ数値だけ城壁耐久力を減らす
 			$kex_add=0;
 			$eex_add=0;
 			if($eatt < 0){$eatt = 0;}

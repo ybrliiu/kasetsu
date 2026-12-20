@@ -1,8 +1,10 @@
 # ロードマップ
-1. 更新処理系の移植
-- Game::Updater - index.cgi 
-- Game::PlayerUpdater - check_com.cgi
-- Game::CommandExecutor - check_com.cgi
+1. [x] 更新処理系の移植
+- [x] Game::Updater - index.cgi 
+- [x] Game::PlayerUpdater - check_com.cgi
+- [x] Game::CommandExecutor - check_com.cgi
+- index.cgi と接続
+- index.cgi 書き直し
 2. ユーザ登録部分の実装(Register)
 3. status.cgi(Player)
 4. ログイン中各ページの実装(Player)
@@ -14,26 +16,26 @@
 10. 設定類をすべて移行
 
 # 進行中
-index.cgiのゲーム更新機能の移植中
-- プレイヤーデータ更新処理とコマンド実装
-- 将来的に log file のViewとの分離も考えたい
 - UseCase層の規約
   - 基本インスタンス化しない
   - オブジェクト指向で処理を書きたいところだけインスタンス化
-- Sub::WrapInType confessのときのスタックトレースから除外したい
-
-# TODO
-- ロードマップを作成する
-- 機能実装
-  - コマンド実行系
-  - ログイン, ユーザ登録
-- テンプレートエンジンは xslate
 
 # リファクタリングしたいところ
+- 将来的に log file のViewとの分離も考えたい
+- Sub::WrapInType confessのときのスタックトレースから除外したい
+
+## CommandExecutor
+- テスト書き直し
+- requires_condition_on_execute なコマンドの仕組み考える AssembleUnit に適用
+- すべてのapply_effectの最後でPlayerLoggerにログを残しているのなら...返り値をMaybe[Str]にしてRoleの方でログ出してもいいかも, ただその場合Battleだけ扱いが難しい AssembleUnitも
+- Abilityをconfigにする? これは難しいしやるメリットがあんまりなさそう...
+
+## TextDataBase
 - TextDataBaseのエラー処理の見直し
   - エラーのときはきちんと例外を投げる
   - システムコール系の関数など例外を投げるべきところはきちんと例外をなげる
   - Declare で発生するエラーをわかりやすくしたい
+- 依存関係の再整理
 - decoder, encoder で使っているテストクラスをまとめる?
 
 # ops関連でやりたいこと
@@ -49,6 +51,10 @@ index.cgiのゲーム更新機能の移植中
 - スキル実装
 - 特殊技能実装
 - 司令部
+
+# オリジナル実装からの仕様変更点
+- 戦闘時, 守備側には毎ラウンドのログが出ていなかったところ, 出すようにした
+- 戦闘敗北時, ゲームログに敗北ログが出ていなかったところ, 出すようにした
 
 # オリジナル実装のバグ
 

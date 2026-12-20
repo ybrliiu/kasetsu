@@ -35,11 +35,12 @@ directory players => collection {
       is     => 'ro',
       record => record {
         dto_class 'Kasetsu::Infrastructure::TextDatabase::DTO::Player::AbilitiesExp';
-        column force      => ( is => 'rw', isa => Int );
-        column intellect  => ( is => 'rw', isa => Int );
-        column leadership => ( is => 'rw', isa => Int );
-        column popular    => ( is => 'rw', isa => Int );
-        column soldier_id => ( is => 'rw', isa => Int );
+        column force            => ( is => 'rw', isa => Int );
+        column intellect        => ( is => 'rw', isa => Int );
+        column leadership       => ( is => 'rw', isa => Int );
+        column popular          => ( is => 'rw', isa => Int );
+        column soldier_id       => ( is => 'rw', isa => Int );
+        column battle_win_count => ( is => 'rw', isa => Int );
       },
     );
     column idle_turns         => ( is => 'rw', isa => Int );
@@ -164,7 +165,7 @@ multiple_rows_file countries => collection {
         column great_general    => ( is => 'rw', isa => Str );
         column cavalry_general  => ( is => 'rw', isa => Str );
         column guard_general    => ( is => 'rw', isa => Str );
-        column archery_general  => ( is => 'rw', isa => Str );
+        column archer_general   => ( is => 'rw', isa => Str );
         column infantry_general => ( is => 'rw', isa => Str );
       },
     );
