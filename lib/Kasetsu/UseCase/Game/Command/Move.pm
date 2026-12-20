@@ -8,10 +8,10 @@ with 'Kasetsu::UseCase::Game::Command::Role';
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 use aliased 'Kasetsu::Infrastructure::TextDatabase::MultipleRowsFile';
 use aliased 'Kasetsu::UseCase::Game::CommandExecutor::PlayerWithCountry';
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor::TownAdjacency';
 use constant CountryDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Country';
 
 use List::Util qw( max );
-use Kasetsu::UseCase::Game::CommandExecutor::TownAdjacency qw( are_adjacent );
 
 has countries => (
   is      => 'ro',
@@ -33,7 +33,7 @@ BEGIN {
 
     my $town_index_to_move = $self->player_command->extra_3;
     my $town_to_move = $self->towns_file->fetch_row_by_index($town_index_to_move);
-    if ( are_adjacent($current_town, $town_to_move) ) {
+    if ( TownAdjacency->are_adjacent($current_town, $town_to_move) ) {
       $player->town_index($town_to_move->index);
       my $player_with_country = PlayerWithCountry->new(
         player => $player,
