@@ -8,6 +8,10 @@
 #    直接メールによる質問は一切お受けいたしておりません。       #
 #################################################################
 
+use FindBin;
+use File::Spec;
+use lib $FindBin::Bin;
+
 require 'jcode.pl';
 require './ini_file/index.ini';
 require 'suport.pl';
@@ -271,3 +275,4 @@ sub COUNTER {
 
 	&SAVE_DATA("$file_read","$total_count");
 }
+
