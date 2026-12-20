@@ -147,13 +147,15 @@ has defender_logger => (
   },
 );
 
+# 戦闘処理用のPlayerクラスであるAttackerクラスを作っており,
+# CommandExecutorPlayer との使い分けを考えながらコードを読み書きするのは大変なので全てAttackerでできるようにしている
 has attacker => (
   is      => 'ro',
   isa     => InstanceOf[Attacker],
   lazy    => 1,
   builder => sub ($self) {
     Attacker->new(
-      dto       => $self->player->dto,
+      player    => $self->player,
       countries => $self->countries,
     );
   },
@@ -190,15 +192,15 @@ has game_ym => (
 );
 
 install_method on_try_execute => [], Maybe[Str], sub ($self) {
-  my ($player, $town, $town_to_invade) = ($self->player, $self->player->town, $self->town_to_invade);
+  my ($attacker, $town, $town_to_invade) = ($self->attacker, $self->attacker->town, $self->town_to_invade);
 
-  if ( $town_to_invade->country_id == $player->country_id ) {
+  if ( $town_to_invade->country_id == $attacker->country_id ) {
     return '自国には攻められません。';
   }
   if ( !TownAdjacency->are_adjacent($town, $town_to_invade) ) {
     return $town_to_invade->name . 'には隣接していません。';
   }
-  if ( $player->soldier_count <= 0 ) {
+  if ( $attacker->soldier_count <= 0 ) {
     return '兵0では攻められません。';
   }
 
@@ -227,7 +229,7 @@ BEGIN {
     my ($attacker, $defender, $attacker_logger, $defender_logger) =
       ($self->attacker, $self->defender, $self->player_logger, $self->defender_logger);
 
-    $self->player->abilities->force->increment_exp();
+    $attacker->abilities->force->increment_exp();
     $attacker->contribution($attacker->contribution + 20);
 
     my $msg = $attacker->country->name . '国の'
@@ -269,8 +271,8 @@ BEGIN {
 }
 
 install_method _on_battle_win => [], Any, sub ($self) {
-  my $player = $self->player;
-  $player->abilities_exp->battle_win_count( $player->abilities_exp->battle_win_count + 1 );
+  my $attacker = $self->attacker;
+  $attacker->abilities_exp->battle_win_count( $attacker->abilities_exp->battle_win_count + 1 );
 
   if ( $self->defender->is_wall ) {
     $self->_capture_town();
@@ -303,7 +305,7 @@ install_method _capture_town => [], Any, sub ($self) {
   log_game($msg, $self->time);
   log_game_summary($msg, $self->time);
 
-  $self->town_defenders( TownDefenders->add_to_front($self->town_defenders, $self->player) );
+  $self->town_defenders( TownDefenders->add_to_front($self->town_defenders, $attacker->dto) );
 
   if ( $country_to_invade->is_exists && $self->country_town_count($country_to_invade) == 0 ) {
     $self->_destroy_country($country_to_invade);

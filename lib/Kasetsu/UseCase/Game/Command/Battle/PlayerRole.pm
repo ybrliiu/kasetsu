@@ -3,10 +3,7 @@ use Kasetsu::Base;
 use Mouse::Role;
 use namespace::autoclean;
 
-with qw(
-  Kasetsu::UseCase::Core::Player::WithWeaponRole
-  Kasetsu::UseCase::Core::Player::WithSoldierRole
-);
+with 'Kasetsu::UseCase::Core::Player::WithSoldierRole';
 
 requires qw( dto calc_attack_power );
 

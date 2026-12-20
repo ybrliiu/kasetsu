@@ -10,12 +10,13 @@ with qw(
 
 use Kasetsu::Infrastructure::TextDatabase;
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player' => 'CommandExecutorPlayer';
 
 BEGIN {
-  has dto => (
+  has player => (
     is       => 'ro',
-    isa      => InstanceOf[PlayerDTO],
-    handles  => [ map { $_->name } PlayerDTO->meta->get_all_attributes ],
+    isa      => InstanceOf[CommandExecutorPlayer],
+    handles  => [ qw( dto abilities town weapon ), map { $_->name } PlayerDTO->meta->get_all_attributes ],
     required => 1,
   );
 }

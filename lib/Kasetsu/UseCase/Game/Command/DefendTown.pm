@@ -36,7 +36,7 @@ install_method on_try_execute => [], Maybe[Str], sub ($self) {
 BEGIN {
   install_method apply_effect => [], Any, sub ($self) {
     my $player = $self->player;
-    $self->town_defenders( TownDefenders->add_to_front($self->town_defenders, $player) );
+    $self->town_defenders( TownDefenders->add_to_front($self->town_defenders, $player->dto) );
     $player->contribution($player->contribution + 25);
     $player->abilities->leadership->increment_exp();
     $self->player_logger->log_with_month($player->town->name . 'の守備につきました。');

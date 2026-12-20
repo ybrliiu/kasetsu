@@ -3,7 +3,10 @@ use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 
-with 'Kasetsu::UseCase::Game::Command::Battle::PlayerRole';
+with qw(
+  Kasetsu::UseCase::Game::Command::Battle::PlayerRole
+  Kasetsu::UseCase::Core::Player::WithWeaponRole
+);
 
 use Kasetsu::Infrastructure::TextDatabase;
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';

@@ -17,6 +17,7 @@ use aliased 'Test::Kasetsu::TextDatabase::DTOFactory';
 use aliased 'Kasetsu::Infrastructure::TextDatabase';
 
 use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
+use aliased 'Kasetsu::UseCase::Game::CommandExecutor::Player' => 'CommandExecutorPlayer';
 use aliased 'Kasetsu::UseCase::Game::Command::Battle::Attacker';
 use aliased 'Kasetsu::UseCase::Game::Command::Battle::Defender';
 use aliased 'Kasetsu::UseCase::Game::Command::Battle::DefenderLogger';
@@ -74,7 +75,7 @@ my sub create_runner (%args) {
     time      => Time::Piece->strptime('2026-12-12 10:20:30', '%Y-%m-%d %H:%M:%S'),
   );
   BattleRunner->new(
-    attacker        => Attacker->new(dto => $attacker_dto, countries => [$country]),
+    attacker        => Attacker->new(player => CommandExecutorPlayer->new(dto => $attacker_dto, towns => []), countries => [$country]),
     attacker_logger => PlayerLogger->new(player => $attacker_dto, %logger_params),
     defender        => $defender,
     defender_logger => DefenderLogger->new(player => $defender, %logger_params),
