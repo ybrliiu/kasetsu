@@ -5,7 +5,7 @@ use namespace::autoclean;
 
 use constant PlayerDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Player';
 
-use List::Util qw( min );
+use List::Util qw( min max );
 
 has dto => (
   is       => 'ro',
@@ -16,12 +16,12 @@ has dto => (
 
 has max_deal_damage => (
   is       => 'ro',
-  isa      => PositiveInt,
+  isa      => PositiveOrZeroInt,
   required => 1,
 );
 
 install_method roll_deal_damage => [], PositiveInt, sub ($self) {
-  min( int( rand $self->max_deal_damage ), 1 );
+  max( int( rand $self->max_deal_damage ), 1 );
 };
 
 install_method take_damage => PositiveInt, PositiveInt, sub ($self, $damage) {

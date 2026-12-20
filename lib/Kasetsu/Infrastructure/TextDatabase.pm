@@ -121,7 +121,7 @@ multiple_rows_file weapons => collection {
     attribute index => ( is => 'ro', isa => Int );
     column name       => ( is => 'ro', isa => Str );
     column price      => ( is => 'ro', isa => Int );
-    column power      => ( is => 'ro', isa => Num );
+    column power      => ( is => 'ro', isa => Int );
     column _unknown_1 => ( is => 'ro', isa => Str );
     column _unknown_2 => ( is => 'ro', isa => Str );
     column _unknown_3 => ( is => 'ro', isa => Str );
@@ -137,7 +137,7 @@ multiple_rows_file books => collection {
     attribute index => ( is => 'ro', isa => Int );
     column name       => ( is => 'ro', isa => Str );
     column price      => ( is => 'ro', isa => Int );
-    column power      => ( is => 'ro', isa => Num );
+    column power      => ( is => 'ro', isa => Int );
     column _unknown_1 => ( is => 'ro', isa => Str );
     column _unknown_2 => ( is => 'ro', isa => Str );
     column _unknown_3 => ( is => 'ro', isa => Str );

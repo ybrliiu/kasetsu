@@ -3,7 +3,7 @@ use Kasetsu::Base;
 use Mouse::Role;
 use namespace::autoclean;
 
-use Kasetsu::Infrastructure::PerlFileDatabase;
+use aliased 'Kasetsu::Infrastructure::PerlFileDatabase';
 use constant SoldierDTO => 'Kasetsu::Infrastructure::PerlFileDatabase::DTO::Soldier';
 
 use List::Util qw( first );

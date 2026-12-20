@@ -15,7 +15,7 @@ has '+player' => (
 
 install_method log => Str, Any, sub ($self, $message) {
   return if $self->player->is_wall;
-  $self->SUPER::log_with_month($message);
+  $self->SUPER::log($message);
 };
 
 install_method log_with_month => Str, Any, sub ($self, $message) {

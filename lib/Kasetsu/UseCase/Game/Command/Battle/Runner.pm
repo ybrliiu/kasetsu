@@ -10,10 +10,10 @@ use aliased 'Kasetsu::UseCase::Game::Command::Battle::Attacker';
 use aliased 'Kasetsu::UseCase::Game::Command::Battle::Defender';
 use aliased 'Kasetsu::UseCase::Game::Command::Battle::DefenderLogger';
 use aliased 'Kasetsu::UseCase::Game::PlayerLogger';
-use aliased 'Kasetsu::UseCase::Game::Command::Battle::Round';
+use aliased 'Kasetsu::UseCase::Game::Command::Battle::Round' => 'Round', 'RoundResult';
 use aliased 'Kasetsu::UseCase::Game::Command::Battle::Runner::Player' => 'RunnerPlayer';
 
-use List::Util qw( sum0 min );
+use List::Util qw( sum0 max );
 
 use constant MAX_ROUNDS => 50;
 
@@ -66,7 +66,7 @@ install_method run => [], BattleResult, sub ($self) {
     push @round_results, $round_result;
 
     my $msg = $self->round_result_msg($current_round, $round_result);
-    $self->player_logger->log($msg);
+    $self->attacker_logger->log($msg);
     $self->defender_logger->log($msg);
 
     last if $round_result->{result} ne 'undecided';
@@ -74,8 +74,8 @@ install_method run => [], BattleResult, sub ($self) {
 
   return +{
     result              => $round_results[-1]->{result} eq 'win' ? 'win' : 'lose',
-    attacker_casualties => sum0 map { $_->{attacker_casualties} } @round_results,
-    defender_casualties => sum0 map { $_->{defender_casualties} } @round_results,
+    attacker_casualties => sum0( map { $_->{attacker_casualties} } @round_results ),
+    defender_casualties => sum0( map { $_->{defender_casualties} } @round_results ),
   };
 };
 
@@ -83,7 +83,15 @@ install_method calc_max_damage => [
   ConsumerOf[BattlePlayerRole], ConsumerOf[BattlePlayerRole]
 ], PositiveOrZeroInt, sub ($self, $player1, $player2) {
   my $power_diff = $player1->calc_attack_power() - $player2->calc_defense_power();
-  min( int( $power_diff / 8 ), 0 );
+  max( int( $power_diff / 8 ), 0 );
+};
+
+install_method round_result_msg => [ PositiveOrZeroInt, RoundResult ], Str, sub ($self, $round_number, $round_result) {
+  "ターン<font color=red>${round_number}</font>:"
+    . $self->attacker->name. " " . $self->attacker->soldier->name_ja . " "
+    . $self->attacker->soldier_count . "人 ↓(-$round_result->{attacker_casualties}) |"
+    . $self->defender->name. " " . $self->defender->soldier->name_ja . " "
+    . $self->defender->soldier_count . "人 ↓(-$round_result->{defender_casualties})";
 };
 
 no Mouse;

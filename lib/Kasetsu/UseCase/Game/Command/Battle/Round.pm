@@ -1,7 +1,9 @@
 package Kasetsu::UseCase::Game::Command::Battle::Round;
 use Kasetsu::Base;
 use Mouse;
-use namespace::autoclean;
+
+use Exporter qw( import );
+our @EXPORT_OK = qw( RoundResult );
 
 use aliased 'Kasetsu::UseCase::Game::Command::Battle::Runner::Player' => 'RunnerPlayer';
 

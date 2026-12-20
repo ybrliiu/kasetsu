@@ -1,9 +1,9 @@
-package Kasetsu::UseCase::Core::Player::WithCountryRole::Country;
+package Kasetsu::UseCase::Core::MaybeCountry;
 use Kasetsu::Base;
 use Mouse;
 use namespace::autoclean;
 
-use aliased 'Kasetsu::Infrastructure::TextDatabase';
+use Kasetsu::Infrastructure::TextDatabase;
 use constant CountryDTO => 'Kasetsu::Infrastructure::TextDatabase::DTO::Country';
 
 has dto => (
@@ -13,10 +13,15 @@ has dto => (
   required => 1,
 );
 
-install_method is_null => [], Bool, sub ($self) {
-  $self->id == 0;
+install_method is_exists => [], Bool, sub ($self) {
+  $self->id != 0;
 };
 
 __PACKAGE__->meta->make_immutable;
 
 1;
+
+__END__
+
+CountryDTO をラップして無所属国と存在する国家を同じように扱えるようにしたクラス
+

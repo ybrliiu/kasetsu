@@ -26,7 +26,7 @@ install_method country_position_attack_power_bonus => [], PositiveOrZeroInt, sub
   if ( $self->id eq $player_id_of_position->great_general ) {
     return 10;
   }
-  elsif ( $self->id eq $player_id_of_position->cavalry_general && $soldier->name_ja eq '騎兵' ) {
+  elsif ( $self->id eq $player_id_of_position->cavalry_general && $soldier->name_ja eq '騎馬兵' ) {
     return 10;
   }
   elsif ( $self->id eq $player_id_of_position->guard_general && $soldier->name_ja eq '護衛兵' ) {
@@ -35,7 +35,7 @@ install_method country_position_attack_power_bonus => [], PositiveOrZeroInt, sub
   elsif ( $self->id eq $player_id_of_position->archer_general && $soldier->name_ja eq '弓兵' ) {
     return 10;
   }
-  elsif ( $self->id eq $player_id_of_position->infantry_general && $soldier->name_ja eq '歩兵' ) {
+  elsif ( $self->id eq $player_id_of_position->infantry_general && $soldier->name_ja eq '雑兵' ) {
     return 10;
   }
   return 0;
