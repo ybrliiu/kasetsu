@@ -32,11 +32,12 @@
 
 ### Player
 
-- Player は executor(`CommandExecutor->execute`)だけが作る
-  - クラスはコマンドの `player_class` で宣言する(既定は土台の `CommandExecutor::Player`)
-  - 能力値の経験値は Player インスタンスが持つため, executor が作った1つのインスタンスを最後まで使う
+- Player は executor(`CommandExecutor->execute`)で作る
+  - 各コマンドの create_player($dto, $session) を使う 土台では `CommandExecutor::Player`
+  - 各コマンド側で必要があれば Player のクラスを作り, create_player をオーバーライド
+- 能力値の経験値は Player インスタンスが持つため, executor が作った1つのインスタンスを最後まで使う
 - 土台の Player は `WithTownRole` を必ず持つ(`Command::Role` の自国チェックで使うため)
-- DTO のフィールドは絞らない(`handles` で全属性を委譲したまま)
+- DTO のフィールドは能力値以外は絞らない
 
 ## タスク
 
@@ -67,7 +68,9 @@
     - 同じキーに別オブジェクト → die
     - 同じファイルに全置換と行単位の更新が混在 → die
   - [ ] `commit`
-    - 状態 → ログの順, それぞれ登録順に書く
+    - 状態をすべて書いてから, ログを書く(途中で落ちた場合に「ログはあるのに状態が変わっていない」を防ぐ)
+    - 状態のファイル同士の順番は正しさに影響しない. 毎回同じ動作にするため, キー(path)の昇順で書く
+    - 同じログファイルに登録された行は, 登録順を保つ
     - MultipleRowsFile の複数行の更新は, 1回の読み込みと書き込みにまとめる
     - ログは1ファイルにつき1回の `append_rows` にまとめる(古い順に渡す)
     - `commit` 後に同じセッションを使ったら die する(使い回しを防ぐ)
@@ -129,15 +132,16 @@
 - [ ] ロールが関連データを Session から取るようにする(`towns` / `countries` の required 引数をなくす)
   - [ ] `WithTownRole`
   - [ ] `WithCountryRole`
-- [ ] `Command::Role` に `player_class`(既定は土台)と, 宣言と違うクラスが渡されたら die する `BUILD` を追加する
-- [ ] `CommandExecutor->execute` で `$command_class->player_class->new(dto => ..., session => ...)` を使い, 同じインスタンスで `apply_growth_abilities` する
-- [ ] コマンドごとの Player クラスを作り, `player_class` で宣言する
+- [ ] `Command::Role` に `create_player`(既定は土台)を追加
+- [ ] `CommandExecutor->execute` で `$command_class->create_player(dto => ..., session => ...)` を使い, 同じインスタンスで `apply_growth_abilities` する
+- [ ] コマンドごとの Player クラスを作り, `create_player` で返す
   - [ ] 書物(`WithBookRole`): BuyBook, DevelopBusiness, DevelopFarm, DevelopTechnology, ReinforceWall, ReinforceWallDurability
   - [ ] 武器(`WithWeaponRole`): BuyWeapon
   - [ ] 国(`WithCountryRole`): Move, JoinCountry
   - [ ] 戦闘(`WithWeaponRole` + `WithCountryRole`): Battle
 - [ ] `CommandExecutor::PlayerWithCountry` を削除し, Move / JoinCountry は `$self->player->has_country` を使う
 - [ ] `Battle::Attacker` から `WithCountryRole` を外し, 包んでいる Battle 用の Player に委譲する
+- [ ] CommandExecutor::Player で各能力値にアクセスしてしまったり値を直接セットしてしまわないよう, dto から委譲しないようにする
 - [ ] テストで Player を作っている箇所を, コマンドごとの Player クラスと Session を使う形に直す
 
 ### 7. PlayersTurnProcessor を Session 経由にする
